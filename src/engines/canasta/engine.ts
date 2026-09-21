@@ -83,12 +83,12 @@ function teamOf(player: number): number {
   return player % 2 // 0,2 = team 0; 1,3 = team 1
 }
 
-function nextPlayer(current: number): number {
+export function nextPlayer(current: number): number {
   return (current + 1) % 4
 }
 
 /** Extract the natural rank from a set of cards (ignoring wilds). */
-function naturalRank(cards: Card[]): number {
+export function naturalRank(cards: Card[]): number {
   for (const card of cards) {
     if (!isWild(card)) return card.rank
   }
@@ -96,21 +96,21 @@ function naturalRank(cards: Card[]): number {
 }
 
 /** Count wild cards in a set. */
-function countWilds(cards: Card[]): number {
+export function countWilds(cards: Card[]): number {
   return cards.filter(isWild).length
 }
 
 /** Count natural (non-wild, non-3) cards in a set. */
-function countNaturals(cards: Card[]): number {
+export function countNaturals(cards: Card[]): number {
   return cards.filter(c => !isWild(c)).length
 }
 
 /** Calculate total point value of a set of cards. */
-function totalPoints(cards: Card[]): number {
+export function totalPoints(cards: Card[]): number {
   return cards.reduce((sum, c) => sum + cardPoints(c), 0)
 }
 
-function sortHand(hand: Card[]): Card[] {
+export function sortHand(hand: Card[]): Card[] {
   return [...hand].sort((a, b) => {
     if (a.rank !== b.rank) return a.rank - b.rank
     if (a.suit < b.suit) return -1
@@ -148,7 +148,7 @@ export function isValidNewMeld(cards: Card[]): boolean {
 }
 
 /** Check if adding cards to an existing meld would still be valid. */
-function isValidMeldAddition(meld: CanastaMeld, newCards: Card[]): boolean {
+export function isValidMeldAddition(meld: CanastaMeld, newCards: Card[]): boolean {
   const allCards = [...meld.cards, ...newCards]
   const wilds = countWilds(allCards)
   const naturals = countNaturals(allCards)
@@ -165,7 +165,7 @@ function isValidMeldAddition(meld: CanastaMeld, newCards: Card[]): boolean {
 }
 
 /** Update canasta status of a meld. */
-function updateMeldStatus(meld: CanastaMeld): CanastaMeld {
+export function updateMeldStatus(meld: CanastaMeld): CanastaMeld {
   const isCan = meld.cards.length >= 7
   const isNat = isCan && countWilds(meld.cards) === 0
   return { ...meld, isCanasta: isCan, isNatural: isNat }

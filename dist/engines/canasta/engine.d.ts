@@ -44,7 +44,21 @@ export declare function isRed3(card: Card): boolean;
 export declare function isBlack3(card: Card): boolean;
 export declare function cardPoints(card: Card): number;
 export declare function getInitialMeldReq(teamScore: number): number;
+export declare function nextPlayer(current: number): number;
+/** Extract the natural rank from a set of cards (ignoring wilds). */
+export declare function naturalRank(cards: Card[]): number;
+/** Count wild cards in a set. */
+export declare function countWilds(cards: Card[]): number;
+/** Count natural (non-wild, non-3) cards in a set. */
+export declare function countNaturals(cards: Card[]): number;
+/** Calculate total point value of a set of cards. */
+export declare function totalPoints(cards: Card[]): number;
+export declare function sortHand(hand: Card[]): Card[];
 export declare function isValidNewMeld(cards: Card[]): boolean;
+/** Check if adding cards to an existing meld would still be valid. */
+export declare function isValidMeldAddition(meld: CanastaMeld, newCards: Card[]): boolean;
+/** Update canasta status of a meld. */
+export declare function updateMeldStatus(meld: CanastaMeld): CanastaMeld;
 export declare function createCanastaGame(rng?: Rng): CanastaState;
 export declare function drawFromStock(state: CanastaState): CanastaState;
 export declare function pickupDiscardPile(state: CanastaState, meldCardIndices: number[]): CanastaState;

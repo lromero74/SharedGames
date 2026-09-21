@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- Canonical multi-seat canasta VS engine (`engines/canasta/
+  multiplayer.ts`), merged from the ZenithGrid `CanastaVsEngine`:
+  same 2-human + 2-AI flow with humans sharing team 0 (proven by a
+  differential parity test that holds both in lockstep over scripted
+  rounds), plus an optional threaded RNG on `createVsCanastaGame`.
+- Team-independent canasta helpers (`naturalRank`, `countWilds`,
+  `countNaturals`, `totalPoints`, `sortHand`, `isValidMeldAddition`,
+  `updateMeldStatus`, `nextPlayer`) are now exported from the base
+  engine and reused by the VS engine — one implementation, so the two
+  modes cannot drift on rules.
+
 ## [v1.4.0] - 2026-09-21
 
 ### Added

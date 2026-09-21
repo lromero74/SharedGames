@@ -48,11 +48,11 @@ export function getInitialMeldReq(teamScore) {
 function teamOf(player) {
     return player % 2; // 0,2 = team 0; 1,3 = team 1
 }
-function nextPlayer(current) {
+export function nextPlayer(current) {
     return (current + 1) % 4;
 }
 /** Extract the natural rank from a set of cards (ignoring wilds). */
-function naturalRank(cards) {
+export function naturalRank(cards) {
     for (const card of cards) {
         if (!isWild(card))
             return card.rank;
@@ -60,18 +60,18 @@ function naturalRank(cards) {
     return -1;
 }
 /** Count wild cards in a set. */
-function countWilds(cards) {
+export function countWilds(cards) {
     return cards.filter(isWild).length;
 }
 /** Count natural (non-wild, non-3) cards in a set. */
-function countNaturals(cards) {
+export function countNaturals(cards) {
     return cards.filter(c => !isWild(c)).length;
 }
 /** Calculate total point value of a set of cards. */
-function totalPoints(cards) {
+export function totalPoints(cards) {
     return cards.reduce((sum, c) => sum + cardPoints(c), 0);
 }
-function sortHand(hand) {
+export function sortHand(hand) {
     return [...hand].sort((a, b) => {
         if (a.rank !== b.rank)
             return a.rank - b.rank;
@@ -108,7 +108,7 @@ export function isValidNewMeld(cards) {
     return true;
 }
 /** Check if adding cards to an existing meld would still be valid. */
-function isValidMeldAddition(meld, newCards) {
+export function isValidMeldAddition(meld, newCards) {
     const allCards = [...meld.cards, ...newCards];
     const wilds = countWilds(allCards);
     const naturals = countNaturals(allCards);
@@ -124,7 +124,7 @@ function isValidMeldAddition(meld, newCards) {
     return true;
 }
 /** Update canasta status of a meld. */
-function updateMeldStatus(meld) {
+export function updateMeldStatus(meld) {
     const isCan = meld.cards.length >= 7;
     const isNat = isCan && countWilds(meld.cards) === 0;
     return { ...meld, isCanasta: isCan, isNatural: isNat };
