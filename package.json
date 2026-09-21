@@ -1,6 +1,6 @@
 {
   "name": "shared-games",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Single source of truth for game engines, multiplayer protocol, and match-result events shared by ZenithGrid and job-hopper. Framework-free: pure TypeScript, zero runtime dependencies.",
   "license": "UNLICENSED",
   "type": "module",

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v1.4.0] - 2026-09-21
+
 ### Added
 
 - Canonical multi-seat blackjack VS engine (`engines/blackjack/
