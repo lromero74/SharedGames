@@ -296,8 +296,9 @@ Release lesson: v1.2.0 shipped with an incomplete committed `dist/`
 files), fixed as v1.2.1; `dist:check` now also fails on untracked
 `dist/` files.
 
-Phase 5 status: Wave 2 extracted 2026-09-21 (unreleased — pending
-approval gates): blackjack, canasta, chess, euchre, bridge,
+Phase 5 status: Wave 2 shipped 2026-09-21 as `shared-games@1.3.0` /
+ZenithGrid v3.49.0 (both live and verified — web :8100 and trader
+:8101 report v3.49.0): blackjack, canasta, chess, euchre, bridge,
 texas-holdem, cribbage, rummy-500, dino-runner, centipede, lode-runner,
 crossword — plus leftover local suites ported upstream (spades
 blind-nil, space-invaders update). All 41 ZenithGrid games are now
@@ -320,7 +321,21 @@ space-invaders update — the last two had unique coverage the upstream
 suites lacked, so port-then-delete, not just delete).
 VS-merge candidates still open: `blackjackVsEngine.ts`,
 `CanastaVsEngine.ts` (the latter already reuses base meld/scoring
-helpers — a head start on the merge).
+helpers — a head start on the merge). Analysis 2026-09-21:
+- Blackjack VS is host-authoritative 2-humans + dealer on a shared
+  shoe; it already imports scoreHand/ensureShoe/drawCard/constants via
+  the shim but still takes createShoe/Card from cardUtils (switch to
+  shared). No VS tests exist — TDD required. No insurance phase in VS
+  (betting/playerTurn/dealerTurn/payout) vs base
+  (betting/insurance/playerTurn/aiTurn/dealerTurn/payout) — the merge
+  must decide insurance per-seat. Shape: new `multiplayer.ts` with
+  N-seat state reusing base helpers + differential parity vs the
+  vendored VS original, then switch BlackjackMultiplayer.
+- Canasta VS header explicitly defers unification ("future work").
+  The blocker is team mapping: base `teamOf(player) = player % 2`
+  (0+2 vs 1+3) vs VS needing humans (0+1) on one team — the canonical
+  engine needs parameterized team mapping before the merge. Also
+  switch its createDoubleDeck/shuffleDeck/Card imports to shared.
 
 Phase 5 triage (measured 2026-09-21 over zenith-grid; every engine is
 already React-free, so cost ≈ size × randomness × MP-merge):
