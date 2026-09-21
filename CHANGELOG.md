@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [v1.0.2] - 2026-09-20
+
+### Fixed
+
+- Commit  so git installs work with zero lifecycle scripts (npm v11 holds  pending approval); CI fails if committed  goes stale.
+
 ## [v1.0.1] - 2026-09-20
 
 ### Added
