@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [v1.6.0] - 2026-09-21
+
+### Added
+
+- Space-invaders pixel-sprite tables extracted with their sprite-art
+  tests (`engines/space-invaders/sprites.ts`).
+- Phase 6 decision log (`DECISIONS.md`): per-game adoption record
+  (source, variants, drift fixed, parity status).
+
 ## [v1.5.0] - 2026-09-21
 
 ### Added
