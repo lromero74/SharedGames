@@ -108,6 +108,8 @@ export function sanitizeForGuest(state: SpadesState, playerRef: string): SpadesS
   }
 }
 
+export * from './engine.js'
+
 export const spadesEngine: EngineSurface<SpadesState, SpadesAction> = {
   gameId,
   rulesVersion,
