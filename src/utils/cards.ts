@@ -10,6 +10,8 @@ import { defaultRng } from '../protocol/rng.js'
 
 export type Suit = 'hearts' | 'diamonds' | 'clubs' | 'spades'
 
+export const SUITS: Suit[] = ['hearts', 'diamonds', 'clubs', 'spades']
+
 export interface Card {
   suit: Suit
   rank: number // 1=Ace, 2-10, 11=Jack, 12=Queen, 13=King, 0=unknown/hidden
@@ -50,6 +52,41 @@ export function createDeck(): Card[] {
   return deck
 }
 
+/**
+ * Create a 108-card double deck with 4 jokers (for Canasta).
+ * Jokers use rank 0. Order is irrelevant once shuffled.
+ */
+export function createDoubleDeck(): Card[] {
+  const cards: Card[] = []
+  for (let d = 0; d < 2; d++) {
+    for (const suit of SUITS) {
+      for (let rank = 1; rank <= 13; rank++) {
+        cards.push({ suit, rank, faceUp: true })
+      }
+    }
+  }
+  // 4 jokers (rank 0)
+  cards.push({ suit: 'spades', rank: 0, faceUp: true })
+  cards.push({ suit: 'spades', rank: 0, faceUp: true })
+  cards.push({ suit: 'hearts', rank: 0, faceUp: true })
+  cards.push({ suit: 'hearts', rank: 0, faceUp: true })
+  return cards
+}
+
+/**
+ * Create a 24-card euchre deck (9 through Ace in each suit).
+ * Order is irrelevant once shuffled.
+ */
+export function createEuchreDeck(): Card[] {
+  const deck: Card[] = []
+  for (const suit of SUITS) {
+    for (const rank of [9, 10, 11, 12, 13, 1]) {
+      deck.push({ suit, rank, faceUp: true })
+    }
+  }
+  return deck
+}
+
 /** Fisher-Yates shuffle (returns a new array). Deterministic given `rng`. */
 export function shuffleDeck(deck: Card[], rng: Rng = defaultRng): Card[] {
   const shuffled = deck.map(c => ({ ...c }))
@@ -85,4 +122,13 @@ export function getRankDisplay(rank: number): string {
 
 export function getSuitSymbol(suit: Suit): string {
   return SUIT_SYMBOLS[suit]
+}
+
+/** Create a multi-deck shoe (e.g. 6 decks for Blackjack). */
+export function createShoe(deckCount: number, rng: Rng = defaultRng): Card[] {
+  const shoe: Card[] = []
+  for (let d = 0; d < deckCount; d++) {
+    shoe.push(...createDeck())
+  }
+  return shuffleDeck(shoe, rng)
 }

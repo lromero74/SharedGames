@@ -296,6 +296,32 @@ Release lesson: v1.2.0 shipped with an incomplete committed `dist/`
 files), fixed as v1.2.1; `dist:check` now also fails on untracked
 `dist/` files.
 
+Phase 5 status: Wave 2 extracted 2026-09-21 (unreleased — pending
+approval gates): blackjack, canasta, chess, euchre, bridge,
+texas-holdem, cribbage, rummy-500, dino-runner, centipede, lode-runner,
+crossword — plus leftover local suites ported upstream (spades
+blind-nil, space-invaders update). All 41 ZenithGrid games are now
+canonical in `shared-games` (1378 tests green vs 482 at v1.2.1;
+zenith suite 1807 green with engine tests moved upstream). Seams:
+threaded rng everywhere (defaults preserve all call sites); bridge
+needed threading through private helpers too (`dealHand`,
+`advanceBidding`, `makeBidInternal`/`passBidInternal`) — when the
+shuffle sits behind an internal helper, thread the seam through the
+whole internal call chain, not just the exported entry points.
+Shared card helpers added: `createDoubleDeck`, `createEuchreDeck`,
+exported `SUITS`. New coverage where originals had none: blackjack
+(9), lode-runner smoke (6). Ported verbatim: dino-runner's own
+pluggable RNG streams (keep that API — do not add a second seam),
+crossword's local mulberry32 twin (daily-seed grids must stay
+bit-for-bit stable — never swap the PRNG under a shipped daily).
+Test-port hygiene: ported suites must be deleted locally in the same
+change (stale duplicates found for chess, spades blind-nil,
+space-invaders update — the last two had unique coverage the upstream
+suites lacked, so port-then-delete, not just delete).
+VS-merge candidates still open: `blackjackVsEngine.ts`,
+`CanastaVsEngine.ts` (the latter already reuses base meld/scoring
+helpers — a head start on the merge).
+
 Phase 5 triage (measured 2026-09-21 over zenith-grid; every engine is
 already React-free, so cost ≈ size × randomness × MP-merge):
 - Wave 1 (small, pure, mostly tested — extract first): hangman, snake,
@@ -310,7 +336,11 @@ already React-free, so cost ≈ size × randomness × MP-merge):
   not turn engines — extract as step functions, no room surface).
 - Wave 3 (large or variant-heavy): chess, canasta, euchre, bridge,
   texas-holdem, cribbage, rummy-500 LAST (735-line engine + 896-line
-  tests + rake/13-card/ace variant flags).
+  tests + rake/13-card/ace variant flags). Correction 2026-09-21: the
+  whole Wave 3 list plus crossword (missed in triage — 380-line engine
+  + themes + backgrounds) actually shipped inside Wave 2; the size
+  estimate over-ranked them because every engine was already
+  React-free with tests. Remaining: VS-merges (blackjack, canasta).
 - VS-merge candidates (separate embedded MP engine, same treatment
   spades just got — merge, don't strangler): blackjack (`blackjackVs
   Engine.ts`), canasta (`CanastaVsEngine.ts`). The other `*Multiplayer`

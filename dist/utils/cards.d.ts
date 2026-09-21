@@ -6,6 +6,7 @@
  */
 import type { Rng } from '../protocol/rng.js';
 export type Suit = 'hearts' | 'diamonds' | 'clubs' | 'spades';
+export declare const SUITS: Suit[];
 export interface Card {
     suit: Suit;
     rank: number;
@@ -25,6 +26,16 @@ export declare function sortHand(hand: Card[], aceHigh?: boolean): Card[];
  * trick-for-trick; order is irrelevant once shuffled.
  */
 export declare function createDeck(): Card[];
+/**
+ * Create a 108-card double deck with 4 jokers (for Canasta).
+ * Jokers use rank 0. Order is irrelevant once shuffled.
+ */
+export declare function createDoubleDeck(): Card[];
+/**
+ * Create a 24-card euchre deck (9 through Ace in each suit).
+ * Order is irrelevant once shuffled.
+ */
+export declare function createEuchreDeck(): Card[];
 /** Fisher-Yates shuffle (returns a new array). Deterministic given `rng`. */
 export declare function shuffleDeck(deck: Card[], rng?: Rng): Card[];
 export type Color = 'red' | 'black';
@@ -32,4 +43,6 @@ export declare const SUIT_SYMBOLS: Record<Suit, string>;
 export declare function getCardColor(card: Card): Color;
 export declare function getRankDisplay(rank: number): string;
 export declare function getSuitSymbol(suit: Suit): string;
+/** Create a multi-deck shoe (e.g. 6 decks for Blackjack). */
+export declare function createShoe(deckCount: number, rng?: Rng): Card[];
 //# sourceMappingURL=cards.d.ts.map

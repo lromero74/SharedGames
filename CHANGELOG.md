@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [v1.3.0] - 2026-09-21
+
+### Added
+
+- Wave 2 strangler extractions (engines + ported tests + seeded-rng
+  seams, same convention as Wave 1): blackjack, canasta, chess, euchre,
+  bridge, texas-holdem, cribbage, rummy-500, dino-runner, centipede,
+  lode-runner, crossword. All 41 ZenithGrid games are now canonical in
+  this package.
+- New coverage the originals lacked: blackjack scoring/shoe/bet flow,
+  lode-runner level-load/step smoke. Leftover ZenithGrid-local suites
+  moved upstream: spades blind-nil bidding, space-invaders update loop.
+- Shared card-deck helpers in `utils`: `createDoubleDeck` (canasta),
+  `createEuchreDeck`, exported `SUITS`.
+- Companion data modules shipped with their engines: centipede pixel
+  sprites, lode-runner level table, crossword theme bank.
+- Engines with pre-existing randomness seams ported verbatim:
+  dino-runner per-subsystem RNG streams, crossword daily-seed PRNG
+  (daily grids stay bit-for-bit stable).
+
 ## [v1.2.1] - 2026-09-21
 
 ### Fixed

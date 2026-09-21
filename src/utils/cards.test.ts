@@ -1,6 +1,8 @@
 import { describe, test, expect } from 'vitest'
 import {
   createDeck,
+  createDoubleDeck,
+  createEuchreDeck,
   shuffleDeck,
   sortHand,
   getCardColor,
@@ -54,6 +56,31 @@ describe('shuffleDeck', () => {
     const key = (c: Card) => `${c.suit}:${c.rank}`
     expect(shuffled.map(key).sort()).toEqual(deck.map(key).sort())
     expect(deck[0]).toEqual({ suit: 'hearts', rank: 1, faceUp: false })
+  })
+})
+
+describe('createDoubleDeck', () => {
+  test('builds a 108-card double deck with 4 rank-0 jokers', () => {
+    const deck = createDoubleDeck()
+    expect(deck).toHaveLength(108)
+    const jokers = deck.filter(c => c.rank === 0)
+    expect(jokers).toHaveLength(4)
+    for (const suit of ['hearts', 'diamonds', 'clubs', 'spades'] as const) {
+      for (let rank = 1; rank <= 13; rank++) {
+        expect(deck.filter(c => c.suit === suit && c.rank === rank)).toHaveLength(2)
+      }
+    }
+  })
+})
+
+describe('createEuchreDeck', () => {
+  test('builds a 24-card deck, 9 through Ace per suit', () => {
+    const deck = createEuchreDeck()
+    expect(deck).toHaveLength(24)
+    for (const suit of ['hearts', 'diamonds', 'clubs', 'spades'] as const) {
+      expect(deck.filter(c => c.suit === suit).map(c => c.rank).sort((a, b) => a - b))
+        .toEqual([1, 9, 10, 11, 12, 13])
+    }
   })
 })
 

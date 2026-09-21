@@ -5,6 +5,7 @@
  * determinism.
  */
 import { defaultRng } from '../protocol/rng.js';
+export const SUITS = ['hearts', 'diamonds', 'clubs', 'spades'];
 /** Display suit order shared by hand sorting (clubs, diamonds, hearts, spades). */
 export const SORT_SUIT_ORDER = ['clubs', 'diamonds', 'hearts', 'spades'];
 /**
@@ -33,6 +34,39 @@ export function createDeck() {
     for (const suit of suits) {
         for (let rank = 1; rank <= 13; rank++) {
             deck.push({ suit, rank, faceUp: false });
+        }
+    }
+    return deck;
+}
+/**
+ * Create a 108-card double deck with 4 jokers (for Canasta).
+ * Jokers use rank 0. Order is irrelevant once shuffled.
+ */
+export function createDoubleDeck() {
+    const cards = [];
+    for (let d = 0; d < 2; d++) {
+        for (const suit of SUITS) {
+            for (let rank = 1; rank <= 13; rank++) {
+                cards.push({ suit, rank, faceUp: true });
+            }
+        }
+    }
+    // 4 jokers (rank 0)
+    cards.push({ suit: 'spades', rank: 0, faceUp: true });
+    cards.push({ suit: 'spades', rank: 0, faceUp: true });
+    cards.push({ suit: 'hearts', rank: 0, faceUp: true });
+    cards.push({ suit: 'hearts', rank: 0, faceUp: true });
+    return cards;
+}
+/**
+ * Create a 24-card euchre deck (9 through Ace in each suit).
+ * Order is irrelevant once shuffled.
+ */
+export function createEuchreDeck() {
+    const deck = [];
+    for (const suit of SUITS) {
+        for (const rank of [9, 10, 11, 12, 13, 1]) {
+            deck.push({ suit, rank, faceUp: true });
         }
     }
     return deck;
@@ -68,5 +102,13 @@ export function getRankDisplay(rank) {
 }
 export function getSuitSymbol(suit) {
     return SUIT_SYMBOLS[suit];
+}
+/** Create a multi-deck shoe (e.g. 6 decks for Blackjack). */
+export function createShoe(deckCount, rng = defaultRng) {
+    const shoe = [];
+    for (let d = 0; d < deckCount; d++) {
+        shoe.push(...createDeck());
+    }
+    return shuffleDeck(shoe, rng);
 }
 //# sourceMappingURL=cards.js.map
