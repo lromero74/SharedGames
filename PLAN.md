@@ -378,18 +378,17 @@ Phase 3 app-side notes (job-hopper `mp_spades.js` → room engine, same line):
 - Phase 4 hook is in place: `MPSpades.matchResult(state, appId)` builds the
   room `MatchResult` for a finished table (see Phase 4 notes above).
 
-Known pre-existing inconsistency surfaced by this line (tracked as audit
-follow-up per 2026-09-21 decision — NOT fixed here): the rebuilt
-`cardgames.bundle.js` fails `test_theme_contract_renderers.mjs`, which
-demands `var(--sv-*)` tokens in the bundle. No committed cardgames source
-has ever contained those tokens (`git log -S 'sv-card'` is empty for the
-whole directory) — the Sep-1 bundle holding 170 of them was built from
-uncommitted src. A fresh bundle from real src therefore cannot satisfy the
-test, and restoring tokens would visibly change shipped card-game styling
-(theme `--sv-card: #27250f` vs the hardcoded `#0f1830` look). Every other
-file the test audits still passes. The audit line owns the src/test/bundle
-reconciliation; this line must keep rebuilding the bundle on every engine
-change regardless.
+Theme-contract resolution (owner decision 2026-09-21): the rebuilt
+`cardgames.bundle.js` failed `test_theme_contract_renderers.mjs`, which
+demanded `var(--sv-*)` tokens no committed cardgames source has ever
+contained (`git log -S 'sv-card'` is empty — the Sep-1 bundle holding 170
+of them was built from uncommitted src). Verdict: the test was wrong, not
+the styling — card games keep the fixed card-table standard (light faces,
+dark suits, identical in every theme, verified rendering correctly in
+clean Chromium) because readability beats theme-chasing for playing cards.
+The test now pins that standard (face background, both suit colors, plus
+the `color-scheme: light` auto-dark hardening) instead of demanding theme
+tokens. No visual change shipped.
 
 Phase 5 (strangler): remaining games in divergence order — triage by
 diffing each port against its canonical seed, smallest behavioral diff
