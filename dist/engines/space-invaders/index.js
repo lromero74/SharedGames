@@ -27,6 +27,7 @@ export function sanitizeForGuest(state, _playerRef) {
     return state;
 }
 export * from './engine.js';
+export * from './sprites.js';
 export const invadersEngine = {
     gameId,
     rulesVersion,

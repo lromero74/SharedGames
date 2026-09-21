@@ -18,5 +18,6 @@ export declare function isGameOver(state: GameState): boolean;
 export declare function buildMatchResult(state: GameState, appId: string, seats: SeatDecl[]): MatchResult;
 export declare function sanitizeForGuest(state: GameState, _playerRef?: string): GameState;
 export * from './engine.js';
+export * from './sprites.js';
 export declare const invadersEngine: EngineSurface<GameState, InvadersAction>;
 //# sourceMappingURL=index.d.ts.map

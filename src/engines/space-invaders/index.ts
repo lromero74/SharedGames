@@ -51,6 +51,7 @@ export function sanitizeForGuest(state: GameState, _playerRef?: string): GameSta
 }
 
 export * from './engine.js'
+export * from './sprites.js'
 
 export const invadersEngine: EngineSurface<GameState, InvadersAction> = {
   gameId,
