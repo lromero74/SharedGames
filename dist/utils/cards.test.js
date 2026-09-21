@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { createDeck, shuffleDeck, sortHand } from './cards.js';
+import { createDeck, shuffleDeck, sortHand, getCardColor, getRankDisplay, getSuitSymbol, } from './cards.js';
 import { mulberry32 } from '../protocol/rng.js';
 function card(rank, suit) {
     return { rank, suit, faceUp: true };
@@ -40,6 +40,24 @@ describe('shuffleDeck', () => {
         const key = (c) => `${c.suit}:${c.rank}`;
         expect(shuffled.map(key).sort()).toEqual(deck.map(key).sort());
         expect(deck[0]).toEqual({ suit: 'hearts', rank: 1, faceUp: false });
+    });
+});
+describe('display helpers', () => {
+    test('getCardColor splits red/black by suit', () => {
+        expect(getCardColor({ suit: 'hearts', rank: 1, faceUp: true })).toBe('red');
+        expect(getCardColor({ suit: 'diamonds', rank: 1, faceUp: true })).toBe('red');
+        expect(getCardColor({ suit: 'clubs', rank: 1, faceUp: true })).toBe('black');
+        expect(getCardColor({ suit: 'spades', rank: 1, faceUp: true })).toBe('black');
+    });
+    test('getRankDisplay names face cards and aces', () => {
+        expect([1, 11, 12, 13].map(getRankDisplay)).toEqual(['A', 'J', 'Q', 'K']);
+        expect(getRankDisplay(7)).toBe('7');
+    });
+    test('getSuitSymbol covers every suit', () => {
+        expect(getSuitSymbol('hearts')).toBe('♥');
+        expect(getSuitSymbol('diamonds')).toBe('♦');
+        expect(getSuitSymbol('clubs')).toBe('♣');
+        expect(getSuitSymbol('spades')).toBe('♠');
     });
 });
 //# sourceMappingURL=cards.test.js.map

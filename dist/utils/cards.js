@@ -46,4 +46,27 @@ export function shuffleDeck(deck, rng = defaultRng) {
     }
     return shuffled;
 }
+export const SUIT_SYMBOLS = {
+    hearts: '♥',
+    diamonds: '♦',
+    clubs: '♣',
+    spades: '♠',
+};
+export function getCardColor(card) {
+    return card.suit === 'hearts' || card.suit === 'diamonds' ? 'red' : 'black';
+}
+export function getRankDisplay(rank) {
+    if (rank === 1)
+        return 'A';
+    if (rank === 11)
+        return 'J';
+    if (rank === 12)
+        return 'Q';
+    if (rank === 13)
+        return 'K';
+    return String(rank);
+}
+export function getSuitSymbol(suit) {
+    return SUIT_SYMBOLS[suit];
+}
 //# sourceMappingURL=cards.js.map

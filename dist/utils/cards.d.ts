@@ -27,4 +27,9 @@ export declare function sortHand(hand: Card[], aceHigh?: boolean): Card[];
 export declare function createDeck(): Card[];
 /** Fisher-Yates shuffle (returns a new array). Deterministic given `rng`. */
 export declare function shuffleDeck(deck: Card[], rng?: Rng): Card[];
+export type Color = 'red' | 'black';
+export declare const SUIT_SYMBOLS: Record<Suit, string>;
+export declare function getCardColor(card: Card): Color;
+export declare function getRankDisplay(rank: number): string;
+export declare function getSuitSymbol(suit: Suit): string;
 //# sourceMappingURL=cards.d.ts.map

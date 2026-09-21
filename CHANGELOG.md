@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [v1.2.1] - 2026-09-21
+
+### Fixed
+
+- Complete the v1.2.0 `dist/` (the Wave 1 engine builds were left
+  uncommitted, so git installs of v1.2.0 missed the new subpaths).
+  Prefer v1.2.1 for all Wave 1 consumers.
+- `dist:check` now also fails on untracked files under `dist/` — `git
+  diff` alone cannot see them, which is how the incomplete `dist`
+  slipped through.
+
 ## [v1.2.0] - 2026-09-21
 
 ### Added

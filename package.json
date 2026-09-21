@@ -1,6 +1,6 @@
 {
   "name": "shared-games",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Single source of truth for game engines, multiplayer protocol, and match-result events shared by ZenithGrid and job-hopper. Framework-free: pure TypeScript, zero runtime dependencies.",
   "license": "UNLICENSED",
   "type": "module",
@@ -37,7 +37,7 @@
     "test": "vitest run",
     "parity": "node ./parity/smoke.mjs",
     "ci": "npm run typecheck && npm run test && npm run parity",
-    "dist:check": "npm run build && git diff --exit-code -- dist",
+    "dist:check": "npm run build && git diff --exit-code -- dist && test -z \"$(git status --porcelain -- dist | grep '^??')\"",
     "prepare": "npm run build"
   },
   "dependencies": {
