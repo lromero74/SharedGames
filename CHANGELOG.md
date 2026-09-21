@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v1.5.0] - 2026-09-21
+
 ### Added
 
 - Canonical multi-seat canasta VS engine (`engines/canasta/
