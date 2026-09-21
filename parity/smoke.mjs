@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url)
 const pkg = require('../dist/index.js')
 
 assert.equal(typeof pkg.ENGINE_VERSION, 'string')
+assert.equal(pkg.ENGINE_VERSION, require('../package.json').version)
 assert.equal(typeof pkg.mulberry32, 'function')
 assert.equal(typeof pkg.sortHand, 'function')
 assert.equal(typeof pkg.shuffleDeck, 'function')
