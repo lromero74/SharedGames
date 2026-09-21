@@ -281,6 +281,21 @@ diffing each port against its canonical seed, smallest behavioral diff
 first, rummy last (variant flags for rake/13-card/ace values). Delete
 each port only after both apps run the shared engine.
 
+Phase 5 status: Wave 1 shipped 2026-09-21 as `shared-games@1.2.1` /
+ZenithGrid v3.48.0 (both live): hangman, snake, nonogram, memory,
+tic-tac-toe, wordle, minesweeper, mahjong, 2048, ultimate-ttt,
+video-poker, connect-four, war, freecell, sudoku, solitaire,
+crazy-eights, speed — each a thin re-export shim with tests moved
+upstream. Seams: threaded rng everywhere (defaults preserve call
+sites), JSON-safe boundaries (hangman guesses as arrays), host content
+stays in-app (word lists, puzzle banks, layouts, tile art, dictionaries;
+mahjong takes layout + tile defs). New coverage where originals had
+none: video-poker pay table, freecell rules, crazy-eights rules.
+Release lesson: v1.2.0 shipped with an incomplete committed `dist/`
+(new engine builds left uncommitted — `git diff` cannot see untracked
+files), fixed as v1.2.1; `dist:check` now also fails on untracked
+`dist/` files.
+
 Phase 5 triage (measured 2026-09-21 over zenith-grid; every engine is
 already React-free, so cost ≈ size × randomness × MP-merge):
 - Wave 1 (small, pure, mostly tested — extract first): hangman, snake,
