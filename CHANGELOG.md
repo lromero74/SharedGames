@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [v1.2.0] - 2026-09-21
+
+### Added
+
+- Wave 1 strangler extractions (engines + ported tests + seeded-rng seams;
+  word lists, puzzle banks, layouts, and tile art stay host-side as
+  content): hangman, snake, nonogram, memory, tic-tac-toe, wordle,
+  minesweeper, mahjong, twenty-forty-eight, ultimate-tic-tac-toe,
+  video-poker, connect-four, war, freecell, sudoku, solitaire,
+  crazy-eights, speed.
+- New coverage the originals lacked: video-poker full pay-table evaluation
+  + deal/draw flow, freecell deal shape + move rules, crazy-eights deal
+  shape + play rules, seeded determinism for every threaded shuffle/deal.
+- Canonical card display helpers in `utils` (`getCardColor`,
+  `getRankDisplay`, `getSuitSymbol`, `Color`, `SUIT_SYMBOLS`), ported from
+  the games card utils.
+- Wave 1 convention (see PLAN.md): stateless single-player extractions
+  ship engine + tests + game identity only; full `EngineSurface`s arrive
+  with multiplayer or results wiring, per game.
+
 ## [v1.1.0] - 2026-09-21
 
 ### Added

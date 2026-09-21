@@ -59,3 +59,30 @@ export function shuffleDeck(deck: Card[], rng: Rng = defaultRng): Card[] {
   }
   return shuffled
 }
+
+// ── Display helpers (ported from ZenithGrid cardUtils) ─────────────────
+
+export type Color = 'red' | 'black'
+
+export const SUIT_SYMBOLS: Record<Suit, string> = {
+  hearts: '♥',
+  diamonds: '♦',
+  clubs: '♣',
+  spades: '♠',
+}
+
+export function getCardColor(card: Card): Color {
+  return card.suit === 'hearts' || card.suit === 'diamonds' ? 'red' : 'black'
+}
+
+export function getRankDisplay(rank: number): string {
+  if (rank === 1) return 'A'
+  if (rank === 11) return 'J'
+  if (rank === 12) return 'Q'
+  if (rank === 13) return 'K'
+  return String(rank)
+}
+
+export function getSuitSymbol(suit: Suit): string {
+  return SUIT_SYMBOLS[suit]
+}
