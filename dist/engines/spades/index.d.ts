@@ -6,6 +6,7 @@
 import type { EngineSurface, MatchResult, SeatDecl } from '../../protocol/types.js';
 import type { Rng } from '../../protocol/rng.js';
 import { type CreateSpadesConfig, type SpadesState } from './engine.js';
+import { type RoomSpadesAction, type RoomSpadesState } from './multiplayer.js';
 export declare const gameId = "spades";
 export declare const rulesVersion = 1;
 export type SpadesAction = {
@@ -26,4 +27,13 @@ export declare function buildMatchResult(state: SpadesState, appId: string, seat
 export declare function sanitizeForGuest(state: SpadesState, playerRef: string): SpadesState;
 export * from './engine.js';
 export declare const spadesEngine: EngineSurface<SpadesState, SpadesAction>;
+export declare const roomRulesVersion = 2;
+export declare function roomLegalActions(state: RoomSpadesState, playerRef: string): RoomSpadesAction[];
+export declare function applyRoomAction(state: RoomSpadesState, action: RoomSpadesAction, playerRef: string): RoomSpadesState;
+export declare function isRoomGameOver(state: RoomSpadesState): boolean;
+export declare function buildRoomMatchResult(state: RoomSpadesState, appId: string, seats: SeatDecl[]): MatchResult;
+export declare function sanitizeRoomForGuest(state: RoomSpadesState, playerRef: string): RoomSpadesState;
+export declare const spadesRoomEngine: EngineSurface<RoomSpadesState, RoomSpadesAction>;
+export * from './multiplayer.js';
+export * from './scoring.js';
 //# sourceMappingURL=index.d.ts.map

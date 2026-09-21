@@ -38,6 +38,11 @@ export interface HostRoom<S> {
   sendIntent: (action: { type: string; [key: string]: unknown }) => void
   /** Host-side: run one AI seat. Returns false when no AI action applied. */
   runAiSeat: (ref: string) => boolean
+  /**
+   * Host-side: replace the state (e.g. deal the next round via the engine's
+   * `nextRound`) and broadcast. No-op when called off-host.
+   */
+  setState: (next: S) => void
   /** Host-side: guest (re)join — send it a fresh sanitized snapshot. */
   syncGuest: (ref: string) => void
   dispose: () => void
@@ -118,6 +123,11 @@ export function createHostRoom<S, A extends { type: string }>(
       state = apply(state, legal[0], ref)
       broadcast()
       return true
+    },
+    setState: next => {
+      if (!transport.isHost) return
+      state = next
+      broadcast()
     },
     syncGuest: ref => {
       if (!transport.isHost) return

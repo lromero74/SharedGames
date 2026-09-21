@@ -8,6 +8,7 @@
 import { createDeck, shuffleDeck, sortHand, type Card, type Suit } from '../../utils/cards.js'
 import { defaultRng, type Rng } from '../../protocol/rng.js'
 import { VARIANTS } from '../../protocol/types.js'
+import { scoreSpadesRound } from './scoring.js'
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -52,11 +53,11 @@ export const TEAM_NAMES = ['You & North', 'East & West']
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
-function cardValue(card: Card): number {
+export function cardValue(card: Card): number {
   return card.rank === 1 ? 14 : card.rank
 }
 
-function trickWinner(trick: Play[]): number {
+export function trickWinner(trick: Play[]): number {
   let best = trick[0]
   for (let i = 1; i < trick.length; i++) {
     const c = trick[i].card
@@ -82,13 +83,18 @@ export interface CreateSpadesConfig {
 
 const KNOWN_FLAGS = new Set((VARIANTS.spades ?? []).map(v => v.flag))
 
-export function createSpadesGame(rng: Rng = defaultRng, config?: CreateSpadesConfig): SpadesState {
-  const variantFlags = config?.variantFlags ?? ['blindNil']
-  for (const flag of variantFlags) {
+/** Reject unknown spades variant flags (shared by single- and multi-seat setup). */
+export function assertKnownSpadesVariants(flags: string[]): void {
+  for (const flag of flags) {
     if (!KNOWN_FLAGS.has(flag)) {
       throw new Error(`Unknown spades variant flag: ${flag}`)
     }
   }
+}
+
+export function createSpadesGame(rng: Rng = defaultRng, config?: CreateSpadesConfig): SpadesState {
+  const variantFlags = config?.variantFlags ?? ['blindNil']
+  assertKnownSpadesVariants(variantFlags)
   return dealRound(
     {
       hands: [[], [], [], []],
@@ -182,7 +188,7 @@ export function placeBid(state: SpadesState, bid: number, blindNil?: boolean): S
   return next
 }
 
-function aiBid(hand: Card[]): number {
+export function aiBid(hand: Card[]): number {
   let bid = 0
   // Count high spades
   const spades = hand.filter(c => c.suit === 'spades')
@@ -235,7 +241,7 @@ export function playCard(state: SpadesState, cardIndex: number): SpadesState {
   return runAiTurns(next)
 }
 
-function isValidPlay(card: Card, hand: Card[], state: SpadesState): boolean {
+export function isValidPlay(card: Card, hand: Card[], state: SpadesState): boolean {
   const isLeading = state.currentTrick.length === 0
 
   if (isLeading) {
@@ -300,50 +306,58 @@ function runAiTurns(state: SpadesState): SpadesState {
 }
 
 function aiChooseCard(hand: Card[], state: SpadesState): Card {
+  return hand[aiChooseCardIndex(hand, state, (state.currentPlayer + 2) % 4)]
+}
+
+/**
+ * Index-based AI card choice shared with the multi-seat engine. `partner` is
+ * the seat the AI supports — `(current+2)%4` for cross-partner teams (this
+ * engine), the configured teammate for adjacent-team rooms.
+ */
+export function aiChooseCardIndex(hand: Card[], state: SpadesState, partner: number): number {
+  const value = (i: number): number => cardValue(hand[i])
   const isLeading = state.currentTrick.length === 0
-  const valid = hand.filter(c => isValidPlay(c, hand, state))
+  const valid = hand.map((c, i) => (isValidPlay(c, hand, state) ? i : -1)).filter(i => i >= 0)
   if (valid.length === 1) return valid[0]
 
   if (isLeading) {
     // Lead with non-spade, preferring aces/kings
-    const nonSpades = valid.filter(c => c.suit !== 'spades')
+    const nonSpades = valid.filter(i => hand[i].suit !== 'spades')
     const pool = nonSpades.length > 0 ? nonSpades : valid
-    return pool.sort((a, b) => cardValue(b) - cardValue(a))[0]
+    return pool.sort((a, b) => value(b) - value(a))[0]
   }
 
   const leadSuit = state.currentTrick[0].card.suit
-  const following = valid.filter(c => c.suit === leadSuit)
+  const following = valid.filter(i => hand[i].suit === leadSuit)
 
   if (following.length > 0) {
     // Try to play highest non-winning card or lowest winning
     const currentWinner = trickWinner([...state.currentTrick])
-    const partnerIdx = (state.currentPlayer + 2) % 4
-    const partnerWinning = currentWinner === partnerIdx
+    const partnerWinning = currentWinner === partner
 
     if (partnerWinning) {
       // Partner is winning — play lowest
-      return following.sort((a, b) => cardValue(a) - cardValue(b))[0]
+      return following.sort((a, b) => value(a) - value(b))[0]
     }
     // Try to win with lowest winning card
-    return following.sort((a, b) => cardValue(b) - cardValue(a))[0]
+    return following.sort((a, b) => value(b) - value(a))[0]
   }
 
   // Void in lead suit — trump with lowest spade if possible
-  const spades = valid.filter(c => c.suit === 'spades')
+  const spades = valid.filter(i => hand[i].suit === 'spades')
   if (spades.length > 0) {
     // Check if partner winning
     const currentWinner = trickWinner([...state.currentTrick])
-    const partnerIdx = (state.currentPlayer + 2) % 4
-    if (currentWinner === partnerIdx) {
+    if (currentWinner === partner) {
       // Don't trump partner — play lowest non-spade
-      const nonSpades = valid.filter(c => c.suit !== 'spades')
-      if (nonSpades.length > 0) return nonSpades.sort((a, b) => cardValue(a) - cardValue(b))[0]
+      const nonSpades = valid.filter(i => hand[i].suit !== 'spades')
+      if (nonSpades.length > 0) return nonSpades.sort((a, b) => value(a) - value(b))[0]
     }
-    return spades.sort((a, b) => cardValue(a) - cardValue(b))[0]
+    return spades.sort((a, b) => value(a) - value(b))[0]
   }
 
   // No spades, can't follow — play lowest
-  return valid.sort((a, b) => cardValue(a) - cardValue(b))[0]
+  return valid.sort((a, b) => value(a) - value(b))[0]
 }
 
 // ── Trick & Round resolution ─────────────────────────────────────────
@@ -378,48 +392,15 @@ function completeTrick(state: SpadesState): SpadesState {
 }
 
 function resolveRound(state: SpadesState): SpadesState {
-  const teamScores: [number, number] = [...state.teamScores]
-  const teamBags: [number, number] = [...state.teamBags]
-  const bids = state.bids as number[]
-
-  for (let team = 0; team < 2; team++) {
-    const p1 = team === 0 ? 0 : 1
-    const p2 = team === 0 ? 2 : 3
-    const teamBid = bids[p1] + bids[p2]
-    const teamTricks = state.tricksTaken[p1] + state.tricksTaken[p2]
-
-    // Handle nil bids (blind nil = ±200, regular nil = ±100)
-    let nilBonus = 0
-    for (const p of [p1, p2]) {
-      if (bids[p] === 0) {
-        const bonus = state.bidTypes?.[p] === 'blind' ? BLIND_NIL_BONUS : NIL_BONUS
-        if (state.tricksTaken[p] === 0) {
-          nilBonus += bonus
-        } else {
-          nilBonus -= bonus
-        }
-      }
-    }
-
-    const nonNilBid = (bids[p1] === 0 ? 0 : bids[p1]) + (bids[p2] === 0 ? 0 : bids[p2])
-    const actualTeamBid = nonNilBid || teamBid
-
-    if (teamTricks >= actualTeamBid) {
-      const bags = teamTricks - actualTeamBid
-      teamScores[team as 0 | 1] += actualTeamBid * 10 + bags
-      teamBags[team as 0 | 1] += bags
-
-      // Bag penalty
-      if (teamBags[team as 0 | 1] >= BAG_PENALTY_THRESHOLD) {
-        teamScores[team as 0 | 1] += BAG_PENALTY
-        teamBags[team as 0 | 1] -= BAG_PENALTY_THRESHOLD
-      }
-    } else {
-      teamScores[team as 0 | 1] -= actualTeamBid * 10
-    }
-
-    teamScores[team as 0 | 1] += nilBonus
-  }
+  // Single source of truth lives in scoring.ts; this engine pairs [0,2]/[1,3].
+  const { teamScores, teamBags } = scoreSpadesRound({
+    bids: state.bids as [number, number, number, number],
+    blindSeats: state.bidTypes.map(t => t === 'blind'),
+    tricksTaken: state.tricksTaken,
+    teams: [[0, 2], [1, 3]],
+    teamScores: state.teamScores,
+    teamBags: state.teamBags,
+  })
 
   // Check game over
   const gameOver = teamScores[0] >= WINNING_SCORE || teamScores[1] >= WINNING_SCORE

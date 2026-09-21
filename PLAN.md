@@ -112,9 +112,12 @@ each host app behind small adapters.
    npm resolves `#semver:` ranges against repo tags exactly like registry
    deps ([npm-install docs](https://docs.npmjs.com/cli/v8/commands/npm-install/?v=true)).
    Private repo works with the existing credential helper on build machines;
-   lockfiles pin exact SHAs. Rejected: public npm publish (unnecessary
+   lockfiles pin exact SHAs. `dist/` is committed (npm v11 holds the
+   `prepare` build script pending manual approval, so git installs must
+   work with zero lifecycle scripts); CI fails via `dist:check` if
+   committed `dist` goes stale. Rejected: public npm publish (unnecessary
    exposure + account overhead), vendored copies (the status quo that
-   caused this).
+   caused this), prepare-only builds (unreliable installs).
 3. **Canonical engine is a best-of-both merge, seeded from ZenithGrid.**
    ZenithGrid is the starting baseline, but every game gets a comparison
    pass first and the smarter ideas from either side are merged INTO the
@@ -200,22 +203,74 @@ half-shared via the vendored copy). Thread the injected `Rng` through both
 (replacing `Math.random` call sites) so parity tests are seeded and
 deterministic. Parity tests green in-package.
 
-Phase 2 (host adapters): ZenithGrid consumes pilots via npm git dep
-(thin re-export, delete local engine); job-hopper swaps its ports in the
-esbuild bundle and recommits the built IIFE (its deploy reads the
+Phase 2 (host adapters): ZenithGrid consumes pilots via npm git dep —
+each local engine file becomes a one-line `export *` shim, so every
+importer and test runs shared code unchanged. job-hopper swaps its ports
+in the esbuild bundle and recommits the built IIFE (its deploy reads the
 committed bundle, not the sources). Both suites green; behavior diffs
-documented.
+documented. Note: ZenithGrid's multiplayer spades is a *separate embedded
+engine* (like Canasta's was), so Phase 3 starts with merging the vs
+variant into the canonical engine — the single-player surface alone
+cannot serve MP.
 
 Phase 3 (multiplayer pilot): implement `HostRoom` + spades MP over it in
 both apps; node `.mjs` headless test (job-hopper style) plus vitest
-(zenith style) covering host/guest/AI-fill flows. Zenith's backend
-already relays `game:action`/`game:state` payloads opaquely (it stamps
-the sender, rate-limits, and enforces room RBAC without inspecting game
-content), so new schemas need no backend change as long as the envelope
-types are unchanged — only brand-new envelope types would require
-backend work, in that app's repo. job-hopper's table transport still
-needs its Phase 3 check (moves travel through its table scaffolding,
-results via REST `/api/minigame/result`).
+(zenith style) covering host/guest/AI-fill flows. Shared-package side
+shipped in v1.1.0 (canonical multi-seat engine + room surface + headless
+matches green in both harnesses); remaining is app-side wiring: Zenith's
+`SpadesMultiplayer` onto the room engine + `HostRoom`, and job-hopper's
+table transport check. Zenith's backend already relays
+`game:action`/`game:state` payloads opaquely (it stamps the sender,
+rate-limits, and enforces room RBAC without inspecting game content), so
+new schemas need no backend change as long as the envelope types are
+unchanged — only brand-new envelope types would require backend work, in
+that app's repo. job-hopper's table transport still needs its Phase 3
+check (moves travel through its table scaffolding, results via REST
+`/api/minigame/result`).
+
+Phase 3 merge findings (v1.1.0, spades VS → canonical room engine):
+- The VS engine was mechanics-identical to the single-seat engine modulo
+  the team pairing ([[0,1],[2,3]] vs [[0,2],[1,3]]) — scoring now flows
+  through one shared scorer parameterized by pairing, and the identical
+  `aiBid` is a single export. Differential: 4 seeds x 2 lockstep rounds
+  (nil + blind nil) byte-equal modulo messages/bookkeeping.
+- Two real bugs fixed in the merge, both pinned by tests: AI partner
+  awareness keyed off `(current+2)%4` (wrong seat for adjacent-team
+  pairings — trumped winning partners) now keys off configured `teams`;
+  blind-nil bids bypassed variant gating (always allowed) and now require
+  the `blindNil` flag.
+- Authority split that fell out of `HostRoom.runAiSeat`: the engine
+  accepts bids/plays for any seat (host drives AI through the same
+  functions), while the surface enforces seat policy — humans choose
+  freely, AI seats expose exactly the policy move (non-policy AI intents
+  rejected even when the bid itself is legal). `apply` re-checks what
+  `legalActions` promises, so direct callers get the same guarantee.
+- Room advancement needs a protocol primitive: engines stop at
+  `roundOver` and never self-deal, so `HostRoom.setState` lets the host
+  apply `nextRound` and broadcast (no-op off-host). No rng crosses the
+  transport — the host owns the shuffle.
+- Mode versioning: the room surface keeps `gameId: 'spades'` with
+  `roomRulesVersion` 2, so a single-seat client joining a room game (or
+  vice versa) fails loudly on version mismatch instead of misreading
+  state.
+
+Phase 3 app-side notes (Zenith `SpadesMultiplayer` rewrite, same release):
+- The host drives its own seat directly (`setState(apply(...))`, no socket
+  round-trip), so host moves never depend on the server echoing its own
+  messages — only guest→host intents and host→guest snapshots travel the
+  socket, both already proven by the old wire behavior. Render is
+  byte-identical apart from the seat-variable rename and the engine's new
+  bid bookkeeping (`bids[seat] === null` replaces `bidsSubmitted`).
+- The `NetTransport` adapter filters non-envelope traffic (guest
+  `request_next_round` / `request_sync`) before `HostRoom` sees it, so
+  app-level flow messages never trip version-mismatch handling.
+- Rejoin gap closed: the old guest kept a divergent local deal until the
+  next host broadcast; now the guest sends `request_sync` on mount and the
+  host answers with `syncGuest` (a fresh sanitized snapshot).
+- Phase 4 (zenith slice): on `gameOver` the host builds the `MatchResult`
+  and records the human team's score through the existing score store
+  (`saveScore('spades-vs', ...)`); leaderboard panels read the same store
+  through no new UI.
 
 Phase 4 (results wiring): `MatchResult` adapters — job-hopper into
 `game_perks`/standings, ZenithGrid into score store. Leaderboard panels
@@ -225,6 +280,29 @@ Phase 5 (strangler): remaining games in divergence order — triage by
 diffing each port against its canonical seed, smallest behavioral diff
 first, rummy last (variant flags for rake/13-card/ace values). Delete
 each port only after both apps run the shared engine.
+
+Phase 5 triage (measured 2026-09-21 over zenith-grid; every engine is
+already React-free, so cost ≈ size × randomness × MP-merge):
+- Wave 1 (small, pure, mostly tested — extract first): hangman, snake,
+  nonogram, memory, tic-tac-toe, wordle, minesweeper, mahjong, 2048,
+  ultimate-ttt, video-poker, connect-four, war, freecell, sudoku,
+  solitaire, crazy-eights, speed. Untested engines needing new tests
+  first: freecell, video-poker (hearts/shalas/lode-runner sit in later
+  waves for other reasons).
+- Wave 2 (mid-size or MP): checkers, cheat, backgammon, go-fish,
+  gin-rummy, plinko, hearts (untested — test first), spoons, shalas
+  (untested), blackjack, dino-runner/centipede/lode-runner (physics loops,
+  not turn engines — extract as step functions, no room surface).
+- Wave 3 (large or variant-heavy): chess, canasta, euchre, bridge,
+  texas-holdem, cribbage, rummy-500 LAST (735-line engine + 896-line
+  tests + rake/13-card/ace variant flags).
+- VS-merge candidates (separate embedded MP engine, same treatment
+  spades just got — merge, don't strangler): blackjack (`blackjackVs
+  Engine.ts`), canasta (`CanastaVsEngine.ts`). The other `*Multiplayer`
+  components (bridge, cheat, checkers, chess, connect-four, crazy-eights,
+  cribbage, euchre, gin-rummy, go-fish, hearts, memory, speed,
+  texas-holdem, tic-tac-toe, ultimate, war, shalas) need a per-game check
+  whether MP logic is embedded in the component or already engine-shaped.
 
 Phase 6 (deprecate): remove `cardgames/src` ports and ZenithGrid-local
 duplicates now covered; archive the decision log per game
@@ -258,7 +336,10 @@ same discipline as the existing apps.
   `pytest` in job-hopper, with node tests running against the rebuilt
   bundle — rebuild-then-test order matters); `npx tsc --noEmit` clean in
   all three repos; both apps' startup logs show the expected
-  `ENGINE_VERSION`.
+  `ENGINE_VERSION`. Fixture-seeding notes: stub randomness with
+  `vi.spyOn(Math, 'random')` (`vi.stubGlobal` does not traverse dotted
+  paths), and shared defaults must delegate lazily (`() => Math.random()`,
+  never a captured reference) or stubs won't observe them.
 - Phase 3: headless host/guest/AI-fill match completes identically under
   both harnesses (including illegal-intent rejection and a resync
   snapshot); manual 2-browser playtest per app.

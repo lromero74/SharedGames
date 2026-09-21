@@ -38,6 +38,8 @@ export declare const NIL_BONUS = 100;
 export declare const BLIND_NIL_BONUS = 200;
 export declare const PLAYER_NAMES: string[];
 export declare const TEAM_NAMES: string[];
+export declare function cardValue(card: Card): number;
+export declare function trickWinner(trick: Play[]): number;
 export interface CreateSpadesConfig {
     /**
      * Active rule-variant flags. Unknown flags are rejected. Defaults to
@@ -46,9 +48,19 @@ export interface CreateSpadesConfig {
      */
     variantFlags?: string[];
 }
+/** Reject unknown spades variant flags (shared by single- and multi-seat setup). */
+export declare function assertKnownSpadesVariants(flags: string[]): void;
 export declare function createSpadesGame(rng?: Rng, config?: CreateSpadesConfig): SpadesState;
 export declare function placeBid(state: SpadesState, bid: number, blindNil?: boolean): SpadesState;
+export declare function aiBid(hand: Card[]): number;
 export declare function playCard(state: SpadesState, cardIndex: number): SpadesState;
+export declare function isValidPlay(card: Card, hand: Card[], state: SpadesState): boolean;
 export declare function getValidPlays(state: SpadesState): number[];
+/**
+ * Index-based AI card choice shared with the multi-seat engine. `partner` is
+ * the seat the AI supports — `(current+2)%4` for cross-partner teams (this
+ * engine), the configured teammate for adjacent-team rooms.
+ */
+export declare function aiChooseCardIndex(hand: Card[], state: SpadesState, partner: number): number;
 export declare function nextRound(state: SpadesState, rng?: Rng): SpadesState;
 //# sourceMappingURL=engine.d.ts.map

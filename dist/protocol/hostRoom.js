@@ -86,6 +86,12 @@ export function createHostRoom(initial, opts) {
             broadcast();
             return true;
         },
+        setState: next => {
+            if (!transport.isHost)
+                return;
+            state = next;
+            broadcast();
+        },
         syncGuest: ref => {
             if (!transport.isHost)
                 return;

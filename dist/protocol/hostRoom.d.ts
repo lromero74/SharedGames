@@ -37,6 +37,11 @@ export interface HostRoom<S> {
     }) => void;
     /** Host-side: run one AI seat. Returns false when no AI action applied. */
     runAiSeat: (ref: string) => boolean;
+    /**
+     * Host-side: replace the state (e.g. deal the next round via the engine's
+     * `nextRound`) and broadcast. No-op when called off-host.
+     */
+    setState: (next: S) => void;
     /** Host-side: guest (re)join — send it a fresh sanitized snapshot. */
     syncGuest: (ref: string) => void;
     dispose: () => void;

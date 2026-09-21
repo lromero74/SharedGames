@@ -8,6 +8,7 @@ var _a;
 import { createDeck, shuffleDeck, sortHand } from '../../utils/cards.js';
 import { defaultRng } from '../../protocol/rng.js';
 import { VARIANTS } from '../../protocol/types.js';
+import { scoreSpadesRound } from './scoring.js';
 // ── Constants ────────────────────────────────────────────────────────
 export const WINNING_SCORE = 500;
 export const BAG_PENALTY_THRESHOLD = 10;
@@ -17,10 +18,10 @@ export const BLIND_NIL_BONUS = 200;
 export const PLAYER_NAMES = ['You', 'East', 'North', 'West'];
 export const TEAM_NAMES = ['You & North', 'East & West'];
 // ── Helpers ──────────────────────────────────────────────────────────
-function cardValue(card) {
+export function cardValue(card) {
     return card.rank === 1 ? 14 : card.rank;
 }
-function trickWinner(trick) {
+export function trickWinner(trick) {
     let best = trick[0];
     for (let i = 1; i < trick.length; i++) {
         const c = trick[i].card;
@@ -34,14 +35,18 @@ function trickWinner(trick) {
     return best.player;
 }
 const KNOWN_FLAGS = new Set(((_a = VARIANTS.spades) !== null && _a !== void 0 ? _a : []).map(v => v.flag));
-export function createSpadesGame(rng = defaultRng, config) {
-    var _a;
-    const variantFlags = (_a = config === null || config === void 0 ? void 0 : config.variantFlags) !== null && _a !== void 0 ? _a : ['blindNil'];
-    for (const flag of variantFlags) {
+/** Reject unknown spades variant flags (shared by single- and multi-seat setup). */
+export function assertKnownSpadesVariants(flags) {
+    for (const flag of flags) {
         if (!KNOWN_FLAGS.has(flag)) {
             throw new Error(`Unknown spades variant flag: ${flag}`);
         }
     }
+}
+export function createSpadesGame(rng = defaultRng, config) {
+    var _a;
+    const variantFlags = (_a = config === null || config === void 0 ? void 0 : config.variantFlags) !== null && _a !== void 0 ? _a : ['blindNil'];
+    assertKnownSpadesVariants(variantFlags);
     return dealRound({
         hands: [[], [], [], []],
         currentTrick: [],
@@ -122,7 +127,7 @@ export function placeBid(state, bid, blindNil) {
     }
     return next;
 }
-function aiBid(hand) {
+export function aiBid(hand) {
     let bid = 0;
     // Count high spades
     const spades = hand.filter(c => c.suit === 'spades');
@@ -171,7 +176,7 @@ export function playCard(state, cardIndex) {
     next.currentPlayer = (next.currentPlayer + 1) % 4;
     return runAiTurns(next);
 }
-function isValidPlay(card, hand, state) {
+export function isValidPlay(card, hand, state) {
     const isLeading = state.currentTrick.length === 0;
     if (isLeading) {
         // Can't lead spades until broken
@@ -223,46 +228,53 @@ function runAiTurns(state) {
     return current;
 }
 function aiChooseCard(hand, state) {
+    return hand[aiChooseCardIndex(hand, state, (state.currentPlayer + 2) % 4)];
+}
+/**
+ * Index-based AI card choice shared with the multi-seat engine. `partner` is
+ * the seat the AI supports — `(current+2)%4` for cross-partner teams (this
+ * engine), the configured teammate for adjacent-team rooms.
+ */
+export function aiChooseCardIndex(hand, state, partner) {
+    const value = (i) => cardValue(hand[i]);
     const isLeading = state.currentTrick.length === 0;
-    const valid = hand.filter(c => isValidPlay(c, hand, state));
+    const valid = hand.map((c, i) => (isValidPlay(c, hand, state) ? i : -1)).filter(i => i >= 0);
     if (valid.length === 1)
         return valid[0];
     if (isLeading) {
         // Lead with non-spade, preferring aces/kings
-        const nonSpades = valid.filter(c => c.suit !== 'spades');
+        const nonSpades = valid.filter(i => hand[i].suit !== 'spades');
         const pool = nonSpades.length > 0 ? nonSpades : valid;
-        return pool.sort((a, b) => cardValue(b) - cardValue(a))[0];
+        return pool.sort((a, b) => value(b) - value(a))[0];
     }
     const leadSuit = state.currentTrick[0].card.suit;
-    const following = valid.filter(c => c.suit === leadSuit);
+    const following = valid.filter(i => hand[i].suit === leadSuit);
     if (following.length > 0) {
         // Try to play highest non-winning card or lowest winning
         const currentWinner = trickWinner([...state.currentTrick]);
-        const partnerIdx = (state.currentPlayer + 2) % 4;
-        const partnerWinning = currentWinner === partnerIdx;
+        const partnerWinning = currentWinner === partner;
         if (partnerWinning) {
             // Partner is winning — play lowest
-            return following.sort((a, b) => cardValue(a) - cardValue(b))[0];
+            return following.sort((a, b) => value(a) - value(b))[0];
         }
         // Try to win with lowest winning card
-        return following.sort((a, b) => cardValue(b) - cardValue(a))[0];
+        return following.sort((a, b) => value(b) - value(a))[0];
     }
     // Void in lead suit — trump with lowest spade if possible
-    const spades = valid.filter(c => c.suit === 'spades');
+    const spades = valid.filter(i => hand[i].suit === 'spades');
     if (spades.length > 0) {
         // Check if partner winning
         const currentWinner = trickWinner([...state.currentTrick]);
-        const partnerIdx = (state.currentPlayer + 2) % 4;
-        if (currentWinner === partnerIdx) {
+        if (currentWinner === partner) {
             // Don't trump partner — play lowest non-spade
-            const nonSpades = valid.filter(c => c.suit !== 'spades');
+            const nonSpades = valid.filter(i => hand[i].suit !== 'spades');
             if (nonSpades.length > 0)
-                return nonSpades.sort((a, b) => cardValue(a) - cardValue(b))[0];
+                return nonSpades.sort((a, b) => value(a) - value(b))[0];
         }
-        return spades.sort((a, b) => cardValue(a) - cardValue(b))[0];
+        return spades.sort((a, b) => value(a) - value(b))[0];
     }
     // No spades, can't follow — play lowest
-    return valid.sort((a, b) => cardValue(a) - cardValue(b))[0];
+    return valid.sort((a, b) => value(a) - value(b))[0];
 }
 // ── Trick & Round resolution ─────────────────────────────────────────
 function completeTrick(state) {
@@ -289,45 +301,15 @@ function completeTrick(state) {
     return next;
 }
 function resolveRound(state) {
-    var _a;
-    const teamScores = [...state.teamScores];
-    const teamBags = [...state.teamBags];
-    const bids = state.bids;
-    for (let team = 0; team < 2; team++) {
-        const p1 = team === 0 ? 0 : 1;
-        const p2 = team === 0 ? 2 : 3;
-        const teamBid = bids[p1] + bids[p2];
-        const teamTricks = state.tricksTaken[p1] + state.tricksTaken[p2];
-        // Handle nil bids (blind nil = ±200, regular nil = ±100)
-        let nilBonus = 0;
-        for (const p of [p1, p2]) {
-            if (bids[p] === 0) {
-                const bonus = ((_a = state.bidTypes) === null || _a === void 0 ? void 0 : _a[p]) === 'blind' ? BLIND_NIL_BONUS : NIL_BONUS;
-                if (state.tricksTaken[p] === 0) {
-                    nilBonus += bonus;
-                }
-                else {
-                    nilBonus -= bonus;
-                }
-            }
-        }
-        const nonNilBid = (bids[p1] === 0 ? 0 : bids[p1]) + (bids[p2] === 0 ? 0 : bids[p2]);
-        const actualTeamBid = nonNilBid || teamBid;
-        if (teamTricks >= actualTeamBid) {
-            const bags = teamTricks - actualTeamBid;
-            teamScores[team] += actualTeamBid * 10 + bags;
-            teamBags[team] += bags;
-            // Bag penalty
-            if (teamBags[team] >= BAG_PENALTY_THRESHOLD) {
-                teamScores[team] += BAG_PENALTY;
-                teamBags[team] -= BAG_PENALTY_THRESHOLD;
-            }
-        }
-        else {
-            teamScores[team] -= actualTeamBid * 10;
-        }
-        teamScores[team] += nilBonus;
-    }
+    // Single source of truth lives in scoring.ts; this engine pairs [0,2]/[1,3].
+    const { teamScores, teamBags } = scoreSpadesRound({
+        bids: state.bids,
+        blindSeats: state.bidTypes.map(t => t === 'blind'),
+        tricksTaken: state.tricksTaken,
+        teams: [[0, 2], [1, 3]],
+        teamScores: state.teamScores,
+        teamBags: state.teamBags,
+    });
     // Check game over
     const gameOver = teamScores[0] >= WINNING_SCORE || teamScores[1] >= WINNING_SCORE;
     if (gameOver) {
