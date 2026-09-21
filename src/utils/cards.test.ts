@@ -1,0 +1,50 @@
+import { describe, test, expect } from 'vitest'
+import { createDeck, shuffleDeck, sortHand, type Card } from './cards.js'
+import { mulberry32 } from '../protocol/rng.js'
+
+function card(rank: number, suit: Card['suit']): Card {
+  return { rank, suit, faceUp: true }
+}
+
+describe('sortHand', () => {
+  test('sorts by suit then rank, ace low by default', () => {
+    const hand = [card(13, 'spades'), card(1, 'hearts'), card(5, 'clubs'), card(10, 'diamonds')]
+    expect(sortHand(hand).map(c => [c.suit, c.rank])).toEqual([
+      ['clubs', 5],
+      ['diamonds', 10],
+      ['hearts', 1],
+      ['spades', 13],
+    ])
+  })
+
+  test('aceHigh puts aces above kings', () => {
+    const hand = [card(1, 'spades'), card(13, 'spades'), card(2, 'spades')]
+    expect(sortHand(hand, true).map(c => c.rank)).toEqual([2, 13, 1])
+    expect(sortHand(hand).map(c => c.rank)).toEqual([1, 2, 13])
+  })
+
+  test('does not mutate the input', () => {
+    const hand = [card(13, 'spades'), card(2, 'clubs')]
+    sortHand(hand, true)
+    expect(hand.map(c => c.rank)).toEqual([13, 2])
+  })
+})
+
+describe('shuffleDeck', () => {
+  test('is deterministic given a seeded rng', () => {
+    const deck = createDeck()
+    const a = shuffleDeck(deck, mulberry32(7))
+    const b = shuffleDeck(deck, mulberry32(7))
+    expect(a).toEqual(b)
+    expect(a).not.toEqual(deck)
+  })
+
+  test('preserves all 52 cards and does not mutate the input', () => {
+    const deck = createDeck()
+    const shuffled = shuffleDeck(deck, mulberry32(1))
+    expect(shuffled).toHaveLength(52)
+    const key = (c: Card) => `${c.suit}:${c.rank}`
+    expect(shuffled.map(key).sort()).toEqual(deck.map(key).sort())
+    expect(deck[0]).toEqual({ suit: 'clubs', rank: 1, faceUp: false })
+  })
+})

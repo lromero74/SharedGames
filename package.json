@@ -1,0 +1,27 @@
+{
+  "name": "shared-games",
+  "version": "1.0.0",
+  "description": "Single source of truth for game engines, multiplayer protocol, and match-result events shared by ZenithGrid and job-hopper. Framework-free: pure TypeScript, zero runtime dependencies.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./engines/spades": "./dist/engines/spades/index.js",
+    "./engines/space-invaders": "./dist/engines/space-invaders/index.js",
+    "./protocol": "./dist/protocol/index.js",
+    "./utils": "./dist/utils/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "parity": "node ./parity/smoke.mjs",
+    "ci": "npm run typecheck && npm run test && npm run parity"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.8"
+  }
+}
