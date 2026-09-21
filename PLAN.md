@@ -407,6 +407,13 @@ same discipline as the existing apps.
   writes in each app's store; leaderboard panels show new entries.
 - Phase 5+: per-game parity gate before port deletion; production spot
   check per migrated game.
+- Post-deploy: expect the trader to crash-loop briefly after a restart
+  (`stream route reconciliation is unavailable: busy`) — the killed
+  generation's entry-attempt record (120s TTL) blocks retries until it
+  expires, then the 10s manager retry succeeds. Do not misdiagnose this
+  as a broken release and do not bypass the lease; verify with fresh
+  `:8101/api/health` checks after the window (seen clearing ~3 min
+  post-restart on v3.50.0).
 - Highest-risk validation: the Phase 3 headless MP match — it exercises
   the transport adapters both apps must get right.
 
