@@ -45,6 +45,6 @@ describe('shuffleDeck', () => {
     expect(shuffled).toHaveLength(52)
     const key = (c: Card) => `${c.suit}:${c.rank}`
     expect(shuffled.map(key).sort()).toEqual(deck.map(key).sort())
-    expect(deck[0]).toEqual({ suit: 'clubs', rank: 1, faceUp: false })
+    expect(deck[0]).toEqual({ suit: 'hearts', rank: 1, faceUp: false })
   })
 })

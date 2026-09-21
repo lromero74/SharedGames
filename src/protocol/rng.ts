@@ -7,8 +7,11 @@
 /** Random source: returns a float in [0, 1). */
 export type Rng = () => number
 
-/** Default live randomness (production use). */
-export const defaultRng: Rng = Math.random
+/**
+ * Default live randomness (production use). Delegates at call time (not a
+ * captured reference) so tests can stub `Math.random` and observe it.
+ */
+export const defaultRng: Rng = () => Math.random()
 
 /**
  * Mulberry32 — small seedable PRNG for fixtures, tests, and deterministic

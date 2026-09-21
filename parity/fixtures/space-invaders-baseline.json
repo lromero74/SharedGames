@@ -1,0 +1,16 @@
+{
+  "game": "space-invaders",
+  "seed": 99,
+  "digests": [
+    "{\"score\":10,\"lives\":3,\"aliens\":54,\"pb\":0,\"ab\":1,\"x\":22667,\"ufo\":false}",
+    "{\"score\":10,\"lives\":2,\"aliens\":54,\"pb\":0,\"ab\":1,\"x\":15000,\"ufo\":false}",
+    "{\"score\":20,\"lives\":2,\"aliens\":53,\"pb\":0,\"ab\":2,\"x\":16333,\"ufo\":false}",
+    "{\"score\":20,\"lives\":2,\"aliens\":53,\"pb\":1,\"ab\":2,\"x\":17000,\"ufo\":false}",
+    "{\"score\":30,\"lives\":2,\"aliens\":52,\"pb\":0,\"ab\":1,\"x\":17667,\"ufo\":false}",
+    "{\"score\":30,\"lives\":2,\"aliens\":52,\"pb\":0,\"ab\":1,\"x\":18333,\"ufo\":false}",
+    "{\"score\":30,\"lives\":2,\"aliens\":52,\"pb\":0,\"ab\":1,\"x\":19667,\"ufo\":false}",
+    "{\"score\":30,\"lives\":2,\"aliens\":52,\"pb\":0,\"ab\":1,\"x\":21000,\"ufo\":false}",
+    "{\"score\":30,\"lives\":2,\"aliens\":52,\"pb\":1,\"ab\":2,\"x\":22333,\"ufo\":false}",
+    "{\"score\":30,\"lives\":2,\"aliens\":52,\"pb\":1,\"ab\":1,\"x\":23000,\"ufo\":false}"
+  ]
+}

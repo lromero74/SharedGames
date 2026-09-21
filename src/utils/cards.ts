@@ -34,10 +34,15 @@ export function sortHand(hand: Card[], aceHigh = false): Card[] {
   })
 }
 
-/** Create a standard 52-card deck, all face-down. */
+/**
+ * Create a standard 52-card deck, all face-down. Suit order matches the
+ * primary consumer's deck (hearts first) so seeded shuffles agree
+ * trick-for-trick; order is irrelevant once shuffled.
+ */
 export function createDeck(): Card[] {
   const deck: Card[] = []
-  for (const suit of SORT_SUIT_ORDER) {
+  const suits: Suit[] = ['hearts', 'diamonds', 'clubs', 'spades']
+  for (const suit of suits) {
     for (let rank = 1; rank <= 13; rank++) {
       deck.push({ suit, rank, faceUp: false })
     }
