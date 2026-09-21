@@ -32,8 +32,7 @@ export { aiBid as aiRoomBid };
 const DEFAULT_HUMAN_SEATS = [0, 1];
 const DEFAULT_TEAMS = [[0, 1], [2, 3]];
 function checkRoomConfig(humanSeats, teams) {
-    const HumansOk = humanSeats.length >= 1 &&
-        humanSeats.length <= 3 &&
+    const HumansOk = humanSeats.length <= 4 &&
         new Set(humanSeats).size === humanSeats.length &&
         humanSeats.every(s => Number.isInteger(s) && s >= 0 && s <= 3);
     if (!HumansOk)

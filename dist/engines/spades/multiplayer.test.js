@@ -109,10 +109,13 @@ describe('createRoomGame', () => {
     });
     test('rejects unknown variant flags and non-4-seat configs', () => {
         expect(() => createRoomGame(mulberry32(7), { variantFlags: ['nope'] })).toThrow(/Unknown spades variant flag/);
-        expect(() => createRoomGame(mulberry32(7), { humanSeats: [] })).toThrow(/humanSeats/);
         expect(() => createRoomGame(mulberry32(7), { humanSeats: [0, 0] })).toThrow(/humanSeats/);
         expect(() => createRoomGame(mulberry32(7), { humanSeats: [0, 4] })).toThrow(/humanSeats/);
         expect(() => createRoomGame(mulberry32(7), { teams: [[0, 2], [0, 3]] })).toThrow(/teams/);
+    });
+    test('accepts empty (full simulation) and full-human tables', () => {
+        expect(createRoomGame(mulberry32(7), { humanSeats: [] }).humanSeats).toEqual([]);
+        expect(createRoomGame(mulberry32(7), { humanSeats: [0, 1, 2, 3] }).humanSeats).toEqual([0, 1, 2, 3]);
     });
 });
 describe('room bidding', () => {

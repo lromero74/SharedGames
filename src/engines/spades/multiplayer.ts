@@ -58,7 +58,11 @@ export interface RoomSpadesState extends SpadesState {
 }
 
 export interface RoomGameConfig {
-  /** Defaults to `[0, 1]` (ZenithGrid VS shape). 1–3 distinct seats. */
+  /**
+   * Defaults to `[0, 1]` (ZenithGrid VS shape). 0–4 distinct seats: empty is
+   * a full simulation (every seat host-driven), all four is a full-human
+   * table. Seats not listed are host-driven AI.
+   */
   humanSeats?: number[]
   /** Defaults to `[[0, 1], [2, 3]]` (humans vs AI). Must cover all seats. */
   teams?: TeamPairing
@@ -71,8 +75,7 @@ const DEFAULT_TEAMS: TeamPairing = [[0, 1], [2, 3]]
 
 function checkRoomConfig(humanSeats: number[], teams: TeamPairing): void {
   const HumansOk =
-    humanSeats.length >= 1 &&
-    humanSeats.length <= 3 &&
+    humanSeats.length <= 4 &&
     new Set(humanSeats).size === humanSeats.length &&
     humanSeats.every(s => Number.isInteger(s) && s >= 0 && s <= 3)
   if (!HumansOk) throw new Error(`Invalid spades room humanSeats: [${humanSeats}]`)
