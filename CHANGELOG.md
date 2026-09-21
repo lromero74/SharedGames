@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [v1.0.1] - 2026-09-20
+
+### Added
+
+- Re-export engine modules from surface indexes for thin-consumer shims.
+
 ## [v1.0.0] - 2026-09-20
 
 ### Added
