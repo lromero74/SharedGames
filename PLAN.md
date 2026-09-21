@@ -276,6 +276,120 @@ Phase 4 (results wiring): `MatchResult` adapters — job-hopper into
 `game_perks`/standings, ZenithGrid into score store. Leaderboard panels
 unchanged; they read the same stores through new writers.
 
+Phase 4 app-side notes (job-hopper spades, same line — no backend change):
+- The server pipeline was already generic (`game:result` → `record_match`
+  → standings/perks invalidation); the gap was purely client-side: the old
+  adapter never declared a winner, so MP spades tables always persisted with
+  no winner (standings never credited, staked pots always refunded). Now
+  `markOver` sets `winner` to the first human seat on the winning team (none
+  when the winning team is all-AI — same as before), and `hostSettle`
+  attaches `eng.matchResult(state, 'job-hopper')` to the result payload for
+  engines that expose it. Solo spades already reported win/loss through the
+  shell `onEndGame` → `/api/minigame/result` path (spades is in
+  `PERK_CATALOG`), unchanged.
+- Pinned on both sides: `test_mp_spades.mjs` §12 (mixed-table winner
+  selection, all-AI silence, MatchResult/winnerTeam agreement) and
+  `test_game_results.py::test_record_match_with_spades_matchresult_credits_winning_team`
+  (winner tallied, match payload round-trips through the result column,
+  leaderboard reflects it). Partnered-team dominance stays deferred per the
+  backend's Decision 7 — untouched.
+
+Phase 2b app-side notes (job-hopper spades swap, `shared-games@1.6.0`):
+- The solo port could not become a re-export shim — its surface
+  (`dealSpades`/`placeBid(state,player,bid)`/`botPlayChoice`, single hand,
+  winner = higher single-hand score) never matched the canonical engine
+  (`createGame`/`applyAction`, multi-round to 500 with bags). So the UI was
+  rewritten against the shared surface and the 169-line port deleted; the
+  bot-pump loop in the UI is gone (AI runs embedded in the engine).
+  `Card` shapes are structurally identical, so render helpers transferred
+  untouched. `shared-games` is now a real `dependencies` entry
+  (`github:lromero74/SharedGames#v1.6.0`), and the bundle entry logs
+  `ENGINE_VERSION` at startup per the traceability rule.
+- Behavior diffs vs the old port (canonical wins, all covered by
+  `tests/js/test_spades_shared.mjs`): multi-round to 500 with bag
+  penalties instead of one-hand winner; blind nil exposed as a UI button
+  (+200/−200) instead of regular-nil-only; lead rotates by round
+  (round 0 still human-led); canonical `aiBid`/`aiChooseCardIndex`
+  replace the port's `estimateBid`/`botPlayChoice` heuristics. The game
+  shell's `finish(won)` contract is unchanged, so win/loss recording via
+  the host `onEndGame` needs no backend change.
+- The committed-bundle guard is load-bearing here: the test asserts the
+  rebuilt `cardgames.bundle.js` contains the version marker and none of
+  the deleted port's strings, so a forgotten rebuild fails loudly.
+- Out of scope (unchanged): `frontend/js/mp_spades.js` (host-authoritative
+  4-player adapter, covered by `test_mp_spades.mjs`) still runs its own
+  scorer — it migrates to the room engine in Phase 3, not 2b.
+- Space-invaders pilot (landed after the spades swap, same release line):
+  the earlier direct UI rewire was correctly reverted — the arcade fidelity
+  guard mandates the UI stay bound to the zenith engine path. The retry
+  instead turned the 548-line vendored port into a one-line re-export shim
+  (`export * from 'shared-games/engines/space-invaders'`), which keeps the
+  guard green (file path, `createInitialState`, and UI import all intact)
+  while running canonical code. This was possible only because the port and
+  the canonical engine share an identical export list — the only semantic
+  diffs are the threaded `Rng` params (default = live randomness, identical
+  at runtime) and `updateGame` mutating in place (safe: the UI loop always
+  uses the return value and holds no stale references). Proven by
+  `tests/js/test_si_shared.mjs`: seeded determinism + cross-seed divergence
+  through the transpile-and-run shim. Incidental finding: the 187-line
+  class-based `astroAssaultEngine.ts` has zero `src/` importers (the live
+  game is UI + zenith port) and survives only via its own test — deletion
+  candidate for a later cleanup, not this swap.
+
+Phase 3 app-side notes (job-hopper `mp_spades.js` → room engine, same line):
+- The 310-line embedded engine is now a same-surface adapter over the room
+  engine: `deal/apply/aiNext/aiAction/project` plus `max/minPlayers` are
+  unchanged, so `multiplayer_table.js` (registry, hostSettle, renderSpades)
+  needs no edits. The room engine reaches the plain-script adapter through a
+  new `window.SharedGames` bridge the cardgames bundle publishes
+  (`spadesRoom` namespace + rng constructors, typed on `Window`); the
+  adapter resolves it lazily at deal time and throws on a stale bundle
+  instead of running divergent logic. `deal` now takes an rng (`() =>
+  number`), not the old deck-shuffler — the only caller passing a shuffler
+  was the test.
+- Renderer contract preserved byte-for-byte: order-parity teams ([0,2] vs
+  [1,3], which the renderer also derives as index % 2), `nil` display
+  strings, `myBid: 'awaiting'`, lastHand breakdown (deltas recomputed from
+  cumulative scores so nil bonuses and bag spills report exactly), trick
+  labels/colors, counts, `winner_team`. The engine stops at `roundOver`, so
+  the adapter snapshots lastHand and deals the next round itself; `winner`
+  stays unset exactly as before (table result flow untouched).
+- Canonical-wins diffs: lead rotates by round number (seat `roundNumber %
+  4`) instead of left-of-dealer; exact ties at 500+ end the game instead of
+  dealing on; numeric bid 0 always scores as nil (the old code gave no bonus
+  for numeric 0 — no live path ever sent one). Proven by the rewritten
+  `test_mp_spades.mjs` (12 sections incl. seeded full-game determinism, a
+  MatchResult section, and an end-to-end run through the COMMITTED bundle in
+  a bare VM that fails loudly on a forgotten rebuild).
+- Upstream follow-up (not blocking): `createRoomGame` caps `humanSeats` at
+  3, so all-human and all-AI tables pass a mechanical value (seat truth
+  lives in the table order + `ai:` prefix; the adapter never consults the
+  room policy surface). If HostRoom rooms should support 4-human play, that
+  cap needs revisiting in the shared package. Nit in the same area:
+  `dealRoomRound` never resets `tricksPlayed` (counts across rounds) —
+  harmless here (projected but never read by the renderer), flagged for the
+  shared package.
+- Adapter bug caught in self-review (fixed + pinned by §11 of the test):
+  the round snapshot ran only on `roundOver`, so the final round never
+  snapshotted `lastHand` (stale by one round at game over) and
+  `roundStartScores` never reset (round 2+ deltas went cumulative). Now the
+  snapshot runs on both terminal phases with per-round deltas.
+- Phase 4 hook is in place: `MPSpades.matchResult(state, appId)` builds the
+  room `MatchResult` for a finished table (see Phase 4 notes above).
+
+Known pre-existing inconsistency surfaced by this line (tracked as audit
+follow-up per 2026-09-21 decision — NOT fixed here): the rebuilt
+`cardgames.bundle.js` fails `test_theme_contract_renderers.mjs`, which
+demands `var(--sv-*)` tokens in the bundle. No committed cardgames source
+has ever contained those tokens (`git log -S 'sv-card'` is empty for the
+whole directory) — the Sep-1 bundle holding 170 of them was built from
+uncommitted src. A fresh bundle from real src therefore cannot satisfy the
+test, and restoring tokens would visibly change shipped card-game styling
+(theme `--sv-card: #27250f` vs the hardcoded `#0f1830` look). Every other
+file the test audits still passes. The audit line owns the src/test/bundle
+reconciliation; this line must keep rebuilding the bundle on every engine
+change regardless.
+
 Phase 5 (strangler): remaining games in divergence order — triage by
 diffing each port against its canonical seed, smallest behavioral diff
 first, rummy last (variant flags for rake/13-card/ace values). Delete
