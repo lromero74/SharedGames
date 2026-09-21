@@ -361,14 +361,15 @@ Phase 3 app-side notes (job-hopper `mp_spades.js` → room engine, same line):
   `test_mp_spades.mjs` (12 sections incl. seeded full-game determinism, a
   MatchResult section, and an end-to-end run through the COMMITTED bundle in
   a bare VM that fails loudly on a forgotten rebuild).
-- Upstream follow-up (not blocking): `createRoomGame` caps `humanSeats` at
-  3, so all-human and all-AI tables pass a mechanical value (seat truth
-  lives in the table order + `ai:` prefix; the adapter never consults the
-  room policy surface). If HostRoom rooms should support 4-human play, that
-  cap needs revisiting in the shared package. Nit in the same area:
-  `dealRoomRound` never resets `tricksPlayed` (counts across rounds) —
-  harmless here (projected but never read by the renderer), flagged for the
-  shared package.
+- Upstream fix landed (`fix/spades-room-seats`): `createRoomGame` now
+  accepts 0–4 human seats (empty = full simulation, all four = full-human
+  table) — the room policy surface already handled both, so the 1–3 cap was
+  needlessly strict and is gone, with tests. Backwards compatible; full
+  suite green (1445). The job-hopper adapter keeps its mechanical values
+  (harmless), since it never consults the policy surface. Correction to an
+  earlier note here: there is no `tricksPlayed` field in shared spades state
+  (the adapter projects it from `completedTricks.length`, correctly) — no
+  upstream reset was ever missing.
 - Adapter bug caught in self-review (fixed + pinned by §11 of the test):
   the round snapshot ran only on `roundOver`, so the final round never
   snapshotted `lastHand` (stale by one round at game over) and
