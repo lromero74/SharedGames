@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- Canonical multi-seat blackjack VS engine (`engines/blackjack/
+  multiplayer.ts`), merged from the ZenithGrid `blackjackVsEngine`:
+  same 2-human + dealer flow and settlement (proven by a differential
+  parity test that holds both in lockstep over scripted rounds), plus
+  an optional threaded RNG on `createVsGame`/`vsDeal`. No insurance
+  phase, matching the VS original.
+
 ## [v1.3.0] - 2026-09-21
 
 ### Added
