@@ -1,7 +1,7 @@
 // Generic host outcome contract: sink semantics + envelope (node, no DOM).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createOutcomeSink, envelopeMatchResult } from './shell.js';
+import { createOutcomeSink, envelopeMatchResult } from './surface.js';
 
 const match = () => ({
   gameId: 'war',

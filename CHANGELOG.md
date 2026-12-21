@@ -4,6 +4,14 @@
 
 ### Added
 
+- Pluggable presentation pilot (war): `mountGame(el, { gameId })` registry
+  plus `surface.js` core (`mountSurface`/`createTableCore`) let hosts embed
+  the polished table chromelessly; the demo shell delegates to the same
+  core, war view is mount-agnostic with per-mount classes and self-loaded
+  `view.css`, shared CSS scoped under `.sg-table`. Outcome sink unchanged
+  (at-most-once, `MatchResult` + `sharedgames:gameover`). See
+  `docs/HOST_CONTRACT.md` §7.
+
 - Generic host outcome contract: engines report a canonical `MatchResult`
   via `buildMatchResult(state, appId, seats)` (war added; spades and
   space-invaders already had it), the Table Lab shell delivers it

@@ -40,7 +40,7 @@
 
 .table-caption{position:absolute;bottom:0;left:20%;right:20%;display:flex;justify-content:space-between;color:#82988b;font-size:7px;letter-spacing:1.7px}
 .trick{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center}
-.played{position:absolute;width:clamp(63px,7.4vw,102px);aspect-ratio:5/7;transform:translate(var(--x),var(--y)) rotate(var(--rot));animation:play-in .42s cubic-bezier(.2,.7,.2,1) both}
+.played{position:absolute;width:clamp(63px,7.4vw,102px);aspect-ratio:5/7;transform:translate(var(--x),var(--y)) rotate(var(--rot));animation:sg-play-in .42s cubic-bezier(.2,.7,.2,1) both}
 .play-zone{width:min(950px,94%);flex:0 0 calc(190px + min(154px,22.4dvh,25vw));min-height:0;min-width:0;overflow:auto;position:relative;z-index:3;padding-top:8px}
 .player-strip{display:flex;justify-content:space-between;align-items:center;padding:0 30px;gap:15px}
 .identity{display:flex;gap:10px;align-items:center}
@@ -49,7 +49,7 @@
 .turn-status{display:flex;align-items:center;justify-content:center;gap:9px;font-size:11px;color:#decd99;text-align:center;max-width:50%}
 .hand-count{font-size:8px;letter-spacing:2px;color:#8e9e96}
 .hand{display:flex;align-items:flex-end;justify-content:center;padding:27px 16px 12px;height:clamp(130px,22vh,218px)}
-.hand-card{--arc:0px;--angle:0deg;--lift:0px;width:clamp(67px,8vw,112px);aspect-ratio:5/7;flex-shrink:0;padding:0;border:0;margin-left:min(-3.5vw,calc((min(94vw,950px) - 118px - 13 * clamp(67px,8vw,112px)) / 12));transform:translateY(calc(var(--arc) + var(--lift))) rotate(var(--angle));transform-origin:center 130%;transition:transform .22s,filter .22s;animation:deal-in .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*27ms)}
+.hand-card{--arc:0px;--angle:0deg;--lift:0px;width:clamp(67px,8vw,112px);aspect-ratio:5/7;flex-shrink:0;padding:0;border:0;margin-left:min(-3.5vw,calc((min(94vw,950px) - 118px - 13 * clamp(67px,8vw,112px)) / 12));transform:translateY(calc(var(--arc) + var(--lift))) rotate(var(--angle));transform-origin:center 130%;transition:transform .22s,filter .22s;animation:sg-deal-in .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*27ms)}
 .hand-card:first-child{margin-left:0}
 /* The next card must always cover the previous card's right edge. */
 .hand-card:hover {background:#faf7eb}

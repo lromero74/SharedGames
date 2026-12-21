@@ -59,9 +59,9 @@ test('table neighbors reserve their space independently of hand, actions and sta
   const read = path => readFile(new URL(path, import.meta.url), 'utf8');
   const games = await read('../games.css');
   const spades = await read('../spades/table.css');
-  const war = await read('../war/index.html');
+  const war = await read('../war/view.css');
   assert.doesNotMatch(games, /\.rack:has\([^{}]*\{[^}]*width:/);
-  for (const [css,selector] of [[games,'.rack'],[games,'.stats'],[spades,'.play-zone'],[war,'#result']]) {
+  for (const [css,selector] of [[games,'.rack'],[games,'.stats'],[spades,'.play-zone'],[war,'.w-result']]) {
     const blocks = css.split(selector).slice(1).filter(s => /^\s*\{/.test(s)).map(s => s.split('}')[0]);
     assert.ok(blocks.some(rule => /flex:\s*0 0 (?!auto)/.test(rule)), selector + ' must not grow with content');
   }

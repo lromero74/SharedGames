@@ -1,51 +1,15 @@
 import { installHints } from './hints.js';
 import { installManual } from './manual.js';
-import { createPacer } from './pace.js';
+import { createTableCore, felt } from './surface.js';
+export { felt };
+export { mountSurface } from './surface.js';
 const settingsKey = 'sharedgames:table-lab:appearance';
 const tableNames = {emerald:'THE EMERALD CLUB',midnight:'MIDNIGHT ROYALE',oxblood:'THE OXBLOOD LOUNGE'};
 
 
-// Layout fragments are trusted application templates. Dynamic player text belongs in textContent.
-export const felt = content => `<div class="table-rail"><div class="felt"><div class="felt-grain"></div><div class="table-line"></div><div class="table-brand" aria-hidden="true"><span>♠</span><strong>THE EMERALD CLUB</strong><small>SHAREDGAMES · EST. MMXXVI</small></div>${content}</div></div>`;
-
-// Generic host outcome contract (host-agnostic: SaltaVidas, ZenithGrid, or any
-// embedder). Engines already end in pure terminal states; pages translate those
-// into one canonical MatchResult per deal (gameId owned by the engine — pages
-// can never spoof it) and hand it to table.finish(). The shell guarantees
-// at-most-once delivery per deal, notifies the host callback AND a DOM event
-// (so even a cross-origin iframe embedder can observe results), and never
-// invents host concepts (no credits, tokens, or rankings here).
-// In room play every seat reports its own local view; hosts score whichever
-// seats they care about.
-export function createOutcomeSink(report) {
-  let settled = false;
-  return {
-    get settled() { return settled; },
-    reset() { settled = false; },
-    finish(result) {
-      if (settled) return false;
-      settled = true;
-      try { report?.(result); } catch {}
-      return true;
-    },
-  };
-}
-
-// Pure outcome envelope (node-testable): the page hands over the engine's
-// canonical MatchResult; the shell adds only routing facts: its per-deal
-// dealId and the delivery timestamp. Hosts receive gameId/rulesVersion/appId/
-// seats/variantFlags from the engine plus dealId/finishedAt from the shell.
-export function envelopeMatchResult(matchResult, dealId) {
-  return { ...matchResult, dealId, finishedAt: Date.now() };
-}
-
-function newDealId() {
-  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
-}
-
 export function mountTable(root, layout) {
   root.innerHTML = `<dialog id="game" aria-labelledby="game-title">
- <div class="game-shell" data-table="emerald" data-light="warm" data-aura="gold">
+ <div class="game-shell sg-table" data-table="emerald" data-light="warm" data-aura="gold">
   <dialog class="hint" aria-labelledby="hint-title" aria-describedby="hint-why"><div class="eyebrow">♠ &nbsp; HOW TO PLAY</div><h3 id="hint-title"></h3><p id="hint-why"></p><div><button data-dismiss autofocus>Dismiss</button> <button data-accept class="primary">Accept move</button></div></dialog>
   <dialog class="manual" aria-labelledby="manual-title">
     <header><h2 id="manual-title"></h2><button autofocus aria-label="Close instructions">✕</button></header>
@@ -71,7 +35,11 @@ ${layout.body}
   const $ = selector => root.querySelector(selector);
   const dialog = $('#game'), shell = $('.game-shell');
   $('[data-name]').textContent = layout.name;
-  const pace = createPacer(() => dialog.open && !manual.open && !$('.hint').open ? layout.nextAI?.() : null);
+  const core = createTableCore({
+    ...layout,
+    isOpen: () => dialog.open && !manual.open && !$('.hint').open,
+  }, root);
+  const pace = { update: () => core.update(), setSpeed: (n) => core.setSpeed(n), cancel: () => core.dispose() };
   const manual = installManual(shell, layout, pace);
   const hints = installHints(shell,layout,pace);
   const speed = $('#ai-speed');
@@ -122,13 +90,7 @@ try{const s=JSON.parse(localStorage.getItem(settingsKey)||'null');if(s){for(cons
 applyAppearance(false);
 for(const id of ['table-theme','light-theme','aura-theme','intensity','motion'])$(`#${id}`).addEventListener('input',()=>applyAppearance());
 
-  let dealId = newDealId();
-  const outcome = createOutcomeSink((matchResult) => {
-    const detail = envelopeMatchResult(matchResult, dealId);
-    try { layout.onGameOver?.(detail); } catch {}
-    try { root.dispatchEvent(new CustomEvent('sharedgames:gameover', { detail })); } catch {}
-  });
-  function redeal() { outcome.reset(); dealId = newDealId(); }
+  function redeal() { core.newDeal(); }
   // newDeal() re-arms delivery whenever the page (re)deals without closing the
   // dialog (e.g. a Play-again button). open() also re-arms: a fresh viewing of
   // the table always starts a fresh deal from the host's perspective.
@@ -138,10 +100,11 @@ for(const id of ['table-theme','light-theme','aura-theme','intensity','motion'])
     open() { redeal(); if (!dialog.open) dialog.showModal(); pace.update(); hints(); },
     close() { dialog.close(); },
     newDeal() { redeal(); },
-    finish(matchResult) { outcome.finish(matchResult); },
-    get dealId() { return dealId; },
+    finish(matchResult) { core.finish(matchResult); },
+    get dealId() { return core.dealId; },
     // Host identity the page stamps into buildMatchResult (hosts pass their
     // own appId in the layout; the demo default keeps Table Lab results
     // clearly labeled as test-lab output, never host traffic).
-    get appId() { return layout.appId || 'table-lab'; } };
+    get appId() { return core.appId; },
+    dispose() { core.dispose(); } };
 }

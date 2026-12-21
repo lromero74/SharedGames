@@ -1,0 +1,28 @@
+/* War table layout. Scoped under .sg-table so embedded mounts inherit it
+   without leaking into (or depending on) host pages. Loaded by the war demo
+   page AND injected by the war view for bare embeds (mountGame). */
+.sg-table .arena {position:relative;width:min(100%,1200px);flex:1;min-height:0}
+.sg-table .table-rail {inset:3% 4%;padding:min(2vw,15px)}
+.sg-table .piles{
+  --face:min(21cqw,41cqh,calc(180px * var(--card-scale)));
+  --deck-width:calc(.79 * var(--face));
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6cqw
+}
+.sg-table .war-seat{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:center;column-gap:4cqw;row-gap:3cqh}
+.sg-table .war-seat .deck-stack{margin-bottom:16px}
+.sg-table .war-seat strong{grid-column:1/-1;color:rgb(var(--light));font:clamp(14px,2.8cqw,26px) Georgia;text-shadow:0 2px 4px #000}
+.sg-table .war-seat:nth-child(2) .w-theirdeck{grid-area:2/2}
+.sg-table .piles .war-play{width:var(--face);aspect-ratio:5/7;border-radius:6%}
+.sg-table .piles .card-surface{animation:sg-deal-in .35s both}
+.sg-table .open-place{border:1px dashed #fff5;background:#0002}
+.sg-table .w-stake{position:absolute;bottom:3%;font-weight:600;color:#ffe4a8}
+@container (aspect-ratio < 1/1) {
+ .sg-table .piles{--face:min(33cqw,28cqh,calc(180px * var(--card-scale)))}
+ .sg-table .war-seat{grid-template-columns:auto;row-gap:2cqh}
+ .sg-table .war-seat .w-mydeck,.sg-table .war-seat:nth-child(2) .w-theirdeck{grid-area:3/1}
+}
+.sg-table .table-brand {opacity:.25}
+.sg-table .w-result {flex:0 0 2.4em;min-height:0;overflow:auto;display:grid;align-content:safe center;margin:8px;text-align:center;font:clamp(16px,3vw,25px) Georgia}
+.sg-table .w-flip {flex:0 0 42px;margin:6px 0 14px;min-width:150px}
+.sg-table .game-footer {justify-content:center;font-size:12px}
+@media(max-height:480px){.sg-table .topbar{height:48px}.sg-table .game-footer{height:28px}.sg-table .w-flip{margin:3px}}

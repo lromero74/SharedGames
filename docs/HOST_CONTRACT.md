@@ -99,3 +99,27 @@ Rules:
 3. On outcome: dedupe by `dealId`, score `placement`, ignore `score`
    except for display, treat shared-1st as no-win-no-loss.
 4. On dialog close with no outcome: record nothing.
+
+## 7. Embeddable presentation (pluggable look)
+
+Hosts that want the polished card-table look as a look — not a page — mount
+it chromelessly. Demo pages and host embeds share one code path: the demo is
+a chrome shell around the same core the embed mounts.
+
+- `mountGame(el, { gameId, appId?, onGameOver?, ... })`
+  (`demo/card-table/tables.js`) — registry mount. `gameId: 'war'` today;
+  unknown ids throw. Returns the table handle (`{ initialState, onState,
+  getState, dispose }` where the view provides them).
+- `createTableCore(layout, root)` / `mountSurface(root, layout)`
+  (`demo/card-table/surface.js`) — the outcome sink lives in the core
+  exactly once (§3 at-most-once semantics unchanged). Chrome (dialog,
+  topbar, panels, storage) is NOT part of the surface; the demo shell
+  (`demo/card-table/shell.js`) delegates pace/sink to the core.
+- Views are mount-agnostic: `createWarTable(mount, el, opts)` takes a mount
+  function and a root element, uses per-mount `w-` classes (never ids), and
+  loads its own layout CSS (`demo/war/view.css`, self-injected for bare
+  embeds). Multiple mounts on one page are safe.
+- Shared CSS is scoped under `.sg-table` (keyframes `sg-*`); the single
+  documented exception is a page-level `body{margin:0}` reset.
+- Controlled state (host in/out, host-persisted) with duo-page transport
+  default; see `surface.js` for the current shape.

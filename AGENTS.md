@@ -18,6 +18,10 @@ anything under `src/` or `demo/card-table/`.
   (see HOST_CONTRACT §3).
 - Tens-only face-down cards in war are hidden information: no count, rank,
   or `isTens` introspection (see war review notes; tests enforce this).
+- Embeddable surface: `surface.js` owns the outcome sink (never fork it);
+  `shell.js` is chrome around the core; per-mount `w-` classes, never ids;
+  shared CSS scoped under `.sg-table` (keyframes `sg-*`); war layout lives
+  in `demo/war/view.css` (see HOST_CONTRACT §7).
 - Demos import from `dist/` — rebuild after changing `src/` or Table Lab
   ignores it. Run the full gate (`npm run ci` or at least build + vitest +
   test:cards) green before pushing.
