@@ -8,6 +8,7 @@ import {
   getCompareValue,
   type WarState,
 } from './engine.js'
+import { buildMatchResult, gameId, rulesVersion } from './index.js'
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
@@ -29,6 +30,7 @@ function makeState(overrides: Partial<WarState> = {}): WarState {
     maxRounds: 200,
     playerScore: 0,
     aiScore: 0,
+    winner: null,
     ...overrides,
   }
 }
@@ -321,5 +323,75 @@ describe('game over conditions', () => {
     const result = resolveCompare(state)
     expect(result.phase).toBe('gameOver')
     expect(result.message).toContain('You')
+  })
+})
+
+// ── Terminal winner (host reporting) ──────────────────────────────────
+
+describe('terminal winner', () => {
+  test('fresh game has no winner', () => {
+    expect(createWarGame().winner).toBeNull()
+  })
+
+  test('run-out-of-cards terminals carry the winner', () => {
+    const playerWins = resolveCompare(makeState({
+      playerDeck: [], aiDeck: [],
+      playerCard: card(10, 'hearts', true), aiCard: card(3, 'diamonds', true),
+      phase: 'compare',
+    }))
+    expect(playerWins.phase).toBe('gameOver')
+    expect(playerWins.winner).toBe('player')
+  })
+
+  test('max rounds with equal counts is a draw (cap enforced at resolve time)', () => {
+    // AI banks 2 here, leaving decks 3-vs-3.
+    const drew = resolveCompare(makeState({
+      playerDeck: [card(5, 'clubs'), card(7, 'hearts'), card(8, 'spades')],
+      aiDeck: [card(6, 'clubs')],
+      playerCard: card(4, 'clubs', true), aiCard: card(6, 'diamonds', true),
+      phase: 'compare',
+      round: 200, maxRounds: 200,
+    }))
+    expect(drew.phase).toBe('gameOver')
+    expect(drew.winner).toBe('draw')
+  })
+
+  test('failed war carries the winner', () => {
+    const short = resolveWar(makeState({
+      playerDeck: [card(2, 'clubs')],
+      aiDeck: [card(3, 'hearts'), card(4, 'hearts'), card(5, 'hearts'), card(6, 'hearts'), card(7, 'hearts')],
+      playerCard: card(9, 'clubs', true), aiCard: card(9, 'diamonds', true),
+      phase: 'war',
+    }))
+    expect(short.phase).toBe('gameOver')
+    expect(short.winner).toBe('ai')
+  })
+})
+
+// ── buildMatchResult (host contract) ──────────────────────────────────
+
+describe('buildMatchResult', () => {
+  const seats = [
+    { ref: 'seat:0', kind: 'human' as const },
+    { ref: 'seat:1', kind: 'ai' as const },
+  ]
+
+  test('reports the canonical shape for hosts', () => {
+    const state = { ...createWarGame(), phase: 'gameOver' as const, winner: 'player' as const, playerScore: 30, aiScore: 22 }
+    const result = buildMatchResult(state, 'table-lab', seats)
+    expect(result.gameId).toBe(gameId)
+    expect(result.rulesVersion).toBe(rulesVersion)
+    expect(result.appId).toBe('table-lab')
+    expect(result.seats).toEqual([
+      { ref: 'seat:0', kind: 'human', placement: 1, score: 30 },
+      { ref: 'seat:1', kind: 'ai', placement: 2, score: 22 },
+    ])
+    expect(result.variantFlags).toEqual([])
+  })
+
+  test('draw shares first place', () => {
+    const state = { ...createWarGame(), phase: 'gameOver' as const, winner: 'draw' as const, playerScore: 26, aiScore: 26 }
+    const result = buildMatchResult(state, 'saltavidas', seats)
+    expect(result.seats.map((s) => s.placement)).toEqual([1, 1])
   })
 })

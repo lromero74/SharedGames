@@ -1,6 +1,6 @@
 import { manuals } from '../../dist/card-manuals.js';
 import { backFan, syncCards } from '../card-table/rows.js';
-import { aiRoomBid, getRoomValidPlays, createRoomGame, nextRoomRound, roomLegalActions, applyRoomAction, spadesRoomEngine, trickWinner, sanitizeRoomForGuest } from '../../dist/engines/spades/index.js';
+import { aiRoomBid, getRoomValidPlays, createRoomGame, nextRoomRound, roomLegalActions, applyRoomAction, spadesRoomEngine, trickWinner, sanitizeRoomForGuest, buildMatchResult } from '../../dist/engines/spades/index.js';
 import { createHostRoom } from '../../dist/protocol/hostRoom.js';
 import { cardArt, cardLabel } from '../card-table/card-art.js';
 const $ = s => document.querySelector(s);
@@ -182,7 +182,11 @@ function render() {
     $('#place-bid').onclick=()=>send({type:'bid',bid:Number($('#bid').value)});
   } else if(s.phase==='roundOver'||s.phase==='gameOver') {
     $('#status').textContent=s.phase==='gameOver'?`${s.teamScores[0]>s.teamScores[1]?'Your team wins!':'Opponents win!'}`:'Round complete';
-    if(!guest){const b=document.createElement('button');b.className='primary';b.textContent=s.phase==='gameOver'?'Play again →':'Deal next round →';b.onclick=()=>s.phase==='gameOver'?startTable():room.setState(nextRoomRound(room.state));actions.append(b);}
+    // Generic host outcome (host tab only): terminal engine state → one
+    // MatchResult per deal, at-most-once via the shell. The guest tab never
+    // reports; abandoning the dialog reports nothing.
+    if(s.phase==='gameOver'&&!guest&&room)table.finish(buildMatchResult(room.state,table.appId,[0,1,2,3].map(n=>({ref:`seat:${n}`,kind:room.state.humanSeats.includes(n)?'human':'ai'}))));
+    if(!guest){const b=document.createElement('button');b.className='primary';b.textContent=s.phase==='gameOver'?'Play again →':'Deal next round →';b.onclick=()=>{if(s.phase==='gameOver'){startTable();table.newDeal();}else room.setState(nextRoomRound(room.state));};actions.append(b);}
     else actions.textContent='Waiting for the host to deal.';
   } else if(s.phase==='bidding') {$('#status').textContent='Waiting for the other bids';actions.textContent='Your bid is in. Get ready to play.';}
   else {

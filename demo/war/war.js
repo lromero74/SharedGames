@@ -1,6 +1,6 @@
 import { deckStack } from '../card-table/rows.js';
 import { manuals } from '../../dist/card-manuals.js';
-import { createWarGame, flipCards, resolveCompare, resolveWar } from '../../dist/engines/war/engine.js';
+import { buildMatchResult, createWarGame, flipCards, resolveCompare, resolveWar } from '../../dist/engines/war/index.js';
 import { mountTable, felt } from '../card-table/shell.js';
 import { cardArt, cardLabel } from '../card-table/card-art.js';
 
@@ -44,6 +44,9 @@ document.addEventListener('keydown',event=>{
 });
 function render() {
   if(state.phase==='gameOver')automatic=false;
+  // Generic host outcome: terminal engine state → one MatchResult per deal
+  // (at-most-once enforced by the shell). Abandoning the dialog reports nothing.
+  if (state.phase==='gameOver') table.finish(buildMatchResult(state, table.appId, [{ref:'seat:0',kind:'human'},{ref:'seat:1',kind:'ai'}]));
   $('#auto').setAttribute('aria-pressed',String(automatic));
   $('#auto').textContent=automatic?'Stop':'Auto';
   const mayFlip=!automatic&&state.phase==='ready';
@@ -62,7 +65,8 @@ function render() {
 }
 $('#flip').onclick = () => {
   revealed = false;
-  state = state.phase === 'gameOver' ? createWarGame() : state.phase === 'war' ? resolveWar(state) : flipCards(state);
+  if (state.phase === 'gameOver') { state = createWarGame(); table.newDeal(); }
+  else state = state.phase === 'war' ? resolveWar(state) : flipCards(state);
   showCard('#left', state.playerCard);
   showCard('#right', state.phase==='compare'?null:state.aiCard,state.phase==='compare');
   render();

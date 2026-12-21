@@ -17,6 +17,9 @@ import { defaultRng, type Rng } from '../../protocol/rng.js'
 
 export type Phase = 'ready' | 'compare' | 'war' | 'gameOver'
 
+/** Terminal winner from the local player's perspective; null while playing. */
+export type WarWinner = 'player' | 'ai' | 'draw' | null
+
 export interface WarState {
   playerDeck: Card[]
   aiDeck: Card[]
@@ -29,6 +32,12 @@ export interface WarState {
   maxRounds: number
   playerScore: number
   aiScore: number
+  winner: WarWinner
+}
+
+/** True once the game has a terminal result. */
+export function isGameOver(state: WarState): boolean {
+  return state.phase === 'gameOver'
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────
@@ -40,17 +49,17 @@ export function getCompareValue(card: Card): number {
 
 function checkGameOver(state: WarState): WarState {
   if (state.playerDeck.length === 0 && state.playerCard === null) {
-    return { ...state, phase: 'gameOver', message: 'AI wins — you ran out of cards!' }
+    return { ...state, phase: 'gameOver', winner: 'ai', message: 'AI wins — you ran out of cards!' }
   }
   if (state.aiDeck.length === 0 && state.aiCard === null) {
-    return { ...state, phase: 'gameOver', message: 'You win — AI ran out of cards!' }
+    return { ...state, phase: 'gameOver', winner: 'player', message: 'You win — AI ran out of cards!' }
   }
   if (state.round >= state.maxRounds) {
     const pCount = state.playerDeck.length
     const aCount = state.aiDeck.length
-    if (pCount > aCount) return { ...state, phase: 'gameOver', message: `You win ${pCount}-${aCount} after ${state.maxRounds} rounds!` }
-    if (aCount > pCount) return { ...state, phase: 'gameOver', message: `AI wins ${aCount}-${pCount} after ${state.maxRounds} rounds!` }
-    return { ...state, phase: 'gameOver', message: `Draw! Both have ${pCount} cards after ${state.maxRounds} rounds.` }
+    if (pCount > aCount) return { ...state, phase: 'gameOver', winner: 'player', message: `You win ${pCount}-${aCount} after ${state.maxRounds} rounds!` }
+    if (aCount > pCount) return { ...state, phase: 'gameOver', winner: 'ai', message: `AI wins ${aCount}-${pCount} after ${state.maxRounds} rounds!` }
+    return { ...state, phase: 'gameOver', winner: 'draw', message: `Draw! Both have ${pCount} cards after ${state.maxRounds} rounds.` }
   }
   return state
 }
@@ -72,6 +81,7 @@ export function createWarGame(rng: Rng = defaultRng): WarState {
     maxRounds: 200,
     playerScore: 0,
     aiScore: 0,
+    winner: null,
   }
 }
 
@@ -157,6 +167,7 @@ export function resolveWar(state: WarState): WarState {
         aiCard: null,
         warPile: [],
         phase: 'gameOver',
+        winner: 'ai',
         message: 'AI wins — you couldn\'t complete the war!',
       }
     }
@@ -170,6 +181,7 @@ export function resolveWar(state: WarState): WarState {
         aiCard: null,
         warPile: [],
         phase: 'gameOver',
+        winner: 'player',
         message: 'You win — AI couldn\'t complete the war!',
       }
     }

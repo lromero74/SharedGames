@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- Generic host outcome contract: engines report a canonical `MatchResult`
+  via `buildMatchResult(state, appId, seats)` (war added; spades and
+  space-invaders already had it), the Table Lab shell delivers it
+  at-most-once per deal with `dealId`/`finishedAt` envelope to
+  `layout.onGameOver` and a `sharedgames:gameover` DOM event, and
+  abandon-without-finish reports nothing. Normative doc:
+  `docs/HOST_CONTRACT.md`; agent don't-break rules: `AGENTS.md`.
+
 ## [v1.8.0] - 2026-12-20
 
 ### Added
