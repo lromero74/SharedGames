@@ -22,7 +22,6 @@ body:is([data-game=blackjack],[data-game=video-poker]){--rack-space:142px}
 .line,.hand,.moves{display:flex;justify-content:center;gap:clamp(4px,1vw,12px);align-items:center;flex-wrap:wrap}
 .piece,.slot{display:block;position:relative;border-radius:7%;padding:0;aspect-ratio:5/7;min-width:0;border:0;flex:none}
 .line .piece{width:min(calc(110px * var(--card-scale)),19cqw,30cqh);min-width:35px}
-.count{position:absolute;inset:36% 8%;display:grid;place-items:center;background:#142421;color:#fff;border-radius:7px}
 .rack{flex:0 0 var(--rack-space,min(41%,calc(21dvh + 130px),300px));min-height:0;min-width:0;overflow:auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:safe center;width:min(96%,1200px);padding:8px;display:grid;gap:9px;justify-items:center}
 .notice{text-align:center;line-height:1.35;font-size:clamp(12px,1.5vw,16px);color:#ffedb7}
 .hand{width:100%;flex-wrap:nowrap;container-type:inline-size;gap:0;justify-content:safe center;overflow:auto;padding:10px 0;scrollbar-width:thin}
@@ -53,7 +52,6 @@ button:disabled{opacity:.54}
 .slot{border:1px dashed #ffffff70;background:#0002}
 .column .piece+.piece{margin-top:calc(-1.07 * var(--w))}
 .column .card-back+.piece{margin-top:calc(-1.22 * var(--w))}
-body[data-game=shalas] .line:last-child .piece{width:min(7cqw,14cqh);min-width:32px}
 @media(max-height:600px) and (orientation:landscape){
 .topbar{height:46px}.game-id .eyebrow,.top-meta{display:none}.game-id h1{font-size:21px}.logo{height:32px;width:32px}
 .game-footer{height:30px}.stats{display:none}
@@ -68,3 +66,40 @@ body[data-game=shalas] .line:last-child .piece{width:min(7cqw,14cqh);min-width:3
 .board{padding:4px 0;gap:5px}
 }
 @media(max-width:600px){.action{font-size:13px;padding:9px 11px}.table-brand strong{font-size:11px}.game-footer{font-size:11px}.seat span{font-size:10px}.rack{gap:5px}}
+
+.discard-count,.pack-count{
+ position:absolute;bottom:4%;left:5%;z-index:2;min-width:1.5em;padding:.15em .3em;
+ background:#0c201f;color:#fff1cc;border-radius:6px;text-align:center;font:600 clamp(10px,1.6cqw,15px) system-ui;
+}
+.line .deck-stack{--deck-width:min(16cqw,25cqh,calc(90px * var(--card-scale)))}
+.upper .deck-stack{--deck-width:100%;margin:0;align-self:start}
+.upper .deck-stack::after{max-height:10px}
+body[data-game=shalas] .stats{display:none}
+body[data-game=shalas] .table-brand{display:none}
+body[data-game=shalas] .playfield{padding:4cqh 4cqw}
+body[data-game=shalas] .board{
+ --w:min(calc(98px * var(--card-scale)),11.8cqw,18cqh);
+ --deck-width:var(--w);
+ grid-template-columns:minmax(0,1fr) max-content;align-items:center;
+ height:100%;padding:0;gap:2cqw;max-width:calc(var(--w)*5.5 + clamp(38px,12cqw,78px) + max(15cqw,58px) + 2cqw);
+}
+.shalas-rows{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));height:100%;width:100%;gap:1cqh}
+.shalas-row{display:flex;align-items:center;border:1px solid transparent;border-radius:12px;background:#00000014}
+.shalas-row.playable{border-color:rgba(var(--light),.72);background:rgba(var(--light),.09);box-shadow:inset 0 0 12px rgba(var(--aura),.24)}
+.row-name,.bank-item{text-align:center;color:#f5e9cc;font-size:clamp(10px,min(2.8cqw,4.6cqh),15px);text-shadow:0 1px 3px #000}
+.row-name{width:clamp(38px,12cqw,78px);flex:none}
+.row-name strong{display:block;margin-top:3px}
+.playable .row-name,.bank-item strong{color:rgb(var(--light))}
+.row-slots{display:flex;align-items:center;justify-content:space-evenly;flex:1;min-width:0}
+.table-pack,.bank-item .vacant{width:var(--w);aspect-ratio:5/7;position:relative}
+.table-pack{flex:none;margin-right:calc(.24 * var(--w))}
+.vacant{border:1px dashed #fff4;background:#0001;border-radius:7%}
+.felt .table-pack .piece,.felt .bank-item .piece{width:var(--w)}
+.table-pack .piece{position:absolute;left:calc(var(--layer)*12%);top:calc(var(--layer)*2%);border:1px solid #e8ddc2}
+.table-pack .piece[aria-hidden]{pointer-events:none}
+.table-pack button{box-shadow:0 0 0 1px rgb(var(--light)),0 4px 10px #0006}
+.pack-count{bottom:50%;left:50%;transform:translate(-50%,50%)}
+.shalas-bank,.bank-item{display:grid;justify-items:center;gap:1.5cqh}
+.shalas-bank{min-width:max(15cqw,52px);gap:3cqh;border-left:1px solid #ffffff36;padding:0 1cqw}
+.shalas-bank .deck-stack{margin-bottom:min(var(--depth),3cqh)}
+body[data-game=shalas] .hand.playable{border-bottom:1px solid rgba(var(--light),.43)}

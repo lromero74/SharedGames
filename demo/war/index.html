@@ -8,9 +8,24 @@ body {display:grid;place-items:center;height:100dvh}
 #table-root {display:contents}
 .arena {position:relative;width:min(100%,1200px);flex:1;min-height:0}
 .table-rail {inset:3% 4%;padding:min(2vw,15px)}
-.piles {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6cqw}
-.piles .card-surface {--preferred:clamp(95px,14vw,210px);--card-limit:min(32cqw,48cqh);border-radius:6%;animation:deal-in .35s both}
-.piles .card-back {border:5px solid ivory}
+.piles{
+  --face:min(21cqw,41cqh,calc(180px * var(--card-scale)));
+  --deck-width:calc(.79 * var(--face));
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6cqw
+}
+.war-seat{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:center;column-gap:4cqw;row-gap:3cqh}
+.war-seat .deck-stack{margin-bottom:16px}
+.war-seat strong{grid-column:1/-1;color:rgb(var(--light));font:clamp(14px,2.8cqw,26px) Georgia;text-shadow:0 2px 4px #000}
+.war-seat:nth-child(2) #their-deck{grid-area:2/2}
+.piles .war-play{width:var(--face);aspect-ratio:5/7;border-radius:6%}
+.piles .card-surface{animation:deal-in .35s both}
+.open-place{border:1px dashed #fff5;background:#0002}
+#stake{position:absolute;bottom:3%;font-weight:600;color:#ffe4a8}
+@container (aspect-ratio < 1/1) {
+ .piles{--face:min(33cqw,28cqh,calc(180px * var(--card-scale)))}
+ .war-seat{grid-template-columns:auto;row-gap:2cqh}
+ .war-seat #my-deck,.war-seat:nth-child(2) #their-deck{grid-area:3/1}
+}
 .table-brand {opacity:.25}
 #result {flex:0 0 2.4em;min-height:0;overflow:auto;display:grid;align-content:safe center;margin:8px;text-align:center;font:clamp(16px,3vw,25px) Georgia}
 #flip {flex:0 0 42px;margin:6px 0 14px;min-width:150px}

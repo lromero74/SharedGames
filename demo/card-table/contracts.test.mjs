@@ -99,3 +99,9 @@ test('Cribbage lets the AI lead when the player deals',async()=>{
  assert.equal(next.pegHistory.length,1);
  assert.ok(e.getHumanPeggableCards(next).length);
 });
+
+test('hover never replaces a playing card background with generic button paint',async()=>{
+ const css=await readFile(new URL('base.css',import.meta.url),'utf8');
+ assert.doesNotMatch(css,/^button:hover\s*\{[^}]*background:/m);
+ assert.match(css,/button:hover:where\(:not\(\.card-back,\.card-surface\)\)/);
+});
