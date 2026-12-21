@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [v1.7.1] - 2026-12-20
+
+### Fixed
+
+- npm packages now include compiled engines, declarations, card manuals
+  and browser table assets. CI checks the packed file list after building.
+
 ## [v1.7.0] - 2026-12-20
 
 ### Added

@@ -1,9 +1,17 @@
 {
   "name": "shared-games",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Single source of truth for game engines, multiplayer protocol, and match-result events shared by ZenithGrid and job-hopper. Framework-free: pure TypeScript, zero runtime dependencies.",
   "license": "Apache-2.0",
   "type": "module",
+  "files": [
+    "dist/",
+    "demo/",
+    "index.html",
+    "src/",
+    "tsconfig.json",
+    "CHANGELOG.md"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -64,7 +72,7 @@
     "prepare": "npm run build",
     "test:cards": "node --test demo/*/*.test.mjs",
     "dev:cards": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1",
-    "dist:check": "npm run build && node --input-type=module -e \"await import('shared-games/card-manuals'); await import('shared-games/card-table'); await import('shared-games')\""
+    "dist:check": "npm run build && node parity/package.mjs && node --input-type=module -e \"await import('shared-games/card-manuals'); await import('shared-games/card-table'); await import('shared-games')\""
   },
   "dependencies": {
     "typescript": "^5.5.4"
