@@ -225,7 +225,7 @@ export function passBid(state: BridgeState, rng: Rng = defaultRng): BridgeState 
 }
 
 /** Run AI bidding turns until it's the human's turn or bidding ends. */
-function advanceBidding(state: BridgeState, rng: Rng = defaultRng): BridgeState {
+export function advanceBidding(state: BridgeState, rng: Rng = defaultRng): BridgeState {
   let current = state
 
   while (current.phase === 'bidding' && current.currentPlayer !== 0) {

@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SharedGames · Card room</title>
+<link rel="stylesheet" href="./demo/card-table/base.css">
+<style>
+body{background:radial-gradient(ellipse at 78% 0%,#15493e,transparent 52%),#091412;min-height:100dvh;padding:clamp(16px,4vw,60px);max-width:1580px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1,h2,strong{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(38px,6vw,82px);margin:10px 0 26px;letter-spacing:-.04em}
+h2{font-size:24px;color:#edce91;margin:30px 0 14px}
+nav{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid #ffffff20;padding-bottom:18px}
+button{font-size:13px;padding:9px 14px;border-radius:30px}
+button[aria-pressed=true]{background:#edce91;color:#142422}
+section>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:14px}
+a{display:flex;align-items:center;gap:14px;padding:20px 15px;border:1px solid #d6c99536;border-radius:14px;color:inherit;text-decoration:none;background:linear-gradient(125deg,#ffffff0c,#0002),var(--cloth);position:relative;overflow:hidden;min-height:148px}
+a:hover{border-color:#edce91;transform:translateY(-2px)}
+a:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent,#fff1);pointer-events:none}
+strong{display:block;font-size:23px;margin-bottom:7px}
+small{color:#d1dfda;font-size:13px;line-height:1.4}
+.art{position:relative;flex:none;width:80px;height:92px}
+.art svg{width:58px;position:absolute;top:6px;right:4px;filter:drop-shadow(1px 4px 5px #0007);transform:rotate(10deg)}
+.art svg:first-child{right:21px;top:0;transform:rotate(-12deg)}
+header .art{margin-right:4vw;transform:rotate(6deg)}
+@media(max-width:600px){a{min-height:112px;padding:10px 16px}header .art{transform:scale(.8)}}
+
+.launch-card{background:radial-gradient(ellipse at top,#235844,#0e211d);border:1px solid #bca36a;border-radius:20px;color:ivory;padding:clamp(18px,4vw,38px);width:min(92vw,440px);box-shadow:0 18px 60px #0009}
+.launch-card::backdrop{background:#020907bc;backdrop-filter:blur(6px)}
+.launch-card h2{font-size:34px;margin:.5em 0}
+.launch-card p{line-height:1.5}
+.launch-card form{display:flex;gap:12px}
+.launch-card button{flex:1;min-height:44px}
+.launch-card button[value=play]{background:#ebca85;color:#152820;font-weight:bold}
+.scroll{position:fixed;right:10px;z-index:5;background:#152e27e8;color:#ffdb8d;border:1px solid #cfb473;box-shadow:0 4px 20px #0007;font-size:20px;width:42px;height:42px;padding:0}
+#up{top:max(12px,env(safe-area-inset-top))}#down{bottom:max(12px,env(safe-area-inset-bottom))}
+</style></head>
+<body><header><div><div class="eyebrow">SHAREDGAMES &nbsp; / &nbsp; 21 GAMES</div><h1>Card room</h1></div><div class="art"></div></header>
+<nav aria-label="Filter games"></nav><main></main><button id="up" class="scroll" aria-label="More games above" hidden>↑</button><button id="down" class="scroll" aria-label="More games below" hidden>↓</button>
+<script type="module">
+import {confirmLaunch} from './demo/card-table/launch.js';
+import {games} from './demo/library.js';
+import {cardArt} from './demo/card-table/card-art.js';
+const face=(rank,suit)=>cardArt({rank,suit});
+document.querySelector('.art').innerHTML=face(1,'hearts')+face(1,'spades');
+const suits=['spades','hearts','clubs','diamonds'];
+for(const [n,title] of ['All games',...Object.keys(games)].entries()){
+ const b=document.createElement('button');b.textContent=title;b.setAttribute('aria-pressed',String(n===0));
+ b.onclick=()=>{for(const el of document.querySelectorAll('section'))el.hidden=!!n&&el.dataset.group!==title;
+ for(const btn of document.querySelectorAll('nav button'))btn.setAttribute('aria-pressed',String(btn===b));};
+ document.querySelector('nav').append(b);
+ if(!n)continue;
+ const section=document.createElement('section');section.dataset.group=title;
+ section.innerHTML='<h2>'+title+'</h2><div></div>';
+ for(const [id,[name,goal]] of Object.entries(games[title])){
+ const link=document.createElement('a');
+ link.id=id;
+ link.onclick=event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey)return;
+   event.preventDefault();
+   const play=()=>{
+    sessionStorage.setItem('room-return',JSON.stringify([document.querySelector('nav [aria-pressed=true]').textContent,scrollY,id]));
+    location.assign(link.href);
+   };
+   if(id==='spades') play();
+   else confirmLaunch({name,goal,source:link,play});
+ };
+ link.href=id==='spades'?'./demo/spades/?lobby=1':id==='war'?'./demo/war/?lobby=1':'./demo/?game='+id;
+ const i=document.querySelectorAll('main a').length+section.querySelectorAll('a').length;
+ link.style.setProperty('--cloth',['#154337','#243956','#562837','#234438','#35304c'][n-1]);
+ link.innerHTML='<div class="art" aria-hidden="true">'+face((i+5)%13+1,suits[(i+1)%4])+face([1,12,11,13,8,10,7][i%7],suits[i%4])+'</div><div><strong>'+name+'</strong><small>'+goal+'</small></div>';
+ section.lastChild.append(link);
+ }
+ document.querySelector('main').append(section);
+}
+
+const up=document.querySelector('#up'), down=document.querySelector('#down');
+function edges(){
+ up.hidden=scrollY<=2;
+ down.hidden=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+}
+for(const b of [up,down])b.onclick=()=>scrollBy({top:(b===up?-1:1)*innerHeight*.78,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+addEventListener('scroll',edges,{passive:true});
+addEventListener('resize',edges);
+new ResizeObserver(edges).observe(document.querySelector('main'));
+const back=JSON.parse(sessionStorage.getItem('room-return')||'null');
+if(back){
+ sessionStorage.removeItem('room-return');
+ Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent===back[0])?.click();
+ scrollTo(0,back[1]);document.getElementById(back[2])?.focus({preventScroll:true});
+}
+edges();
+</script></body></html>

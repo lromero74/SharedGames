@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [v1.7.0] - 2026-12-20
+
+### Added
+
+- Full-screen Card Room with 21 local games, themed tables, adjustable
+  lighting, illustrated manuals, paced opponents and optional solo hints.
+- Shared exports for the table, styles and game manuals. Bridge clients
+  can advance the auction from an AI opening seat.
+- Memory board sizes, local progress and personal bests, difficulty
+  controls for Blackjack, Speed and Spoons, and illustrated poker hands.
+
+### Fixed
+
+- The table keeps its size as controls change. Solitaire distinguishes
+  stock, recyclable waste and an empty slot. Cribbage opponents now
+  open pegging when the human deals.
+
 ## [v1.6.0] - 2026-09-21
 
 ### Added
