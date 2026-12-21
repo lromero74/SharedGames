@@ -18,3 +18,22 @@ export function backFan(count) {
   });
   return `<div class="mini-hand" role="img" aria-label="${count} cards remaining">${cards.join('')}</div>`;
 }
+
+// Render from public counts only. A shoe can contain hundreds of cards.
+export function stackDepth(count) {
+  return Math.min(16, Math.ceil(Math.sqrt(Math.max(0,count-1))*1.9));
+}
+
+export function deckStack(parent, name, count, action) {
+  const deck=document.createElement(action&&count?'button':'div');
+  deck.className='deck-stack'+(count?' card-back':' empty');
+  deck.setAttribute('aria-label',name+' · '+count+(count===1?' card':' cards'));
+  if(deck.tagName==='BUTTON')deck.onclick=action;
+  else deck.setAttribute('role','img');
+  deck.style.setProperty('--depth',stackDepth(count)+'px');
+  const badge=document.createElement('span');
+  badge.textContent=count;
+  deck.append(badge);
+  parent.append(deck);
+  return deck;
+}

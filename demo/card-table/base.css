@@ -7,7 +7,7 @@ button{cursor:pointer;color:inherit}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f8d88c;outline-offset:4px}
 button:disabled{cursor:default}
 button{border:1px solid #ffffff18;background:#ffffff05;border-radius:8px;padding:10px 15px;transition:background .2s,transform .2s}
-button:hover{background:#ffffff10}
+button:hover:where(:not(.card-back,.card-surface)){background:#ffffff10}
 .eyebrow{font-size:9px;letter-spacing:2.5px;font-weight:650;color:#b9b3a4}
 .primary{background:#ddbf7d;color:#1d241d;border:1px solid #eed69f;font-weight:650;box-shadow:0 4px 24px #cda04d24}
 .primary:hover{background:#f1d69f}
@@ -154,4 +154,25 @@ button:hover{background:#ffffff10}
 .topbar .toolbar button:focus-visible {
   outline:2px solid #f8d88c;
   outline-offset:-3px;
+}
+
+/* The paper edge sits outside the face. Hover only changes the outline. */
+button.card-back:enabled:hover{outline:2px solid rgb(var(--light));outline-offset:1px}
+.deck-stack{
+  position:relative;display:grid;place-items:center;flex:none;
+  width:var(--deck-width,min(17cqw,26cqh,calc(104px * var(--card-scale))));
+  aspect-ratio:5/7;border-radius:7%;padding:0;
+  margin-bottom:var(--depth);isolation:isolate;
+  box-shadow:inset 0 0 0 2px #ebd59b,0 calc(4px + var(--depth)) 9px #0007;
+}
+.deck-stack::after{
+  content:'';position:absolute;top:96%;left:0;right:0;height:var(--depth);z-index:-1;
+  background:repeating-linear-gradient(#eadfc9 0 1px,#a09682 1px 2px);
+  border-radius:0 0 6px 6px;pointer-events:none;
+}
+.deck-stack.empty{background:#08161833;box-shadow:none;border:1px dashed #fff6}
+.deck-stack>span{
+  line-height:1.15;font-size:clamp(11px,2.1cqw,21px);font-weight:650;font-variant-numeric:tabular-nums;
+  color:#fff6de;background:#071417f5;box-shadow:0 0 0 1px #f1ce89a3;
+  padding:.2em .38em;border-radius:8px;
 }

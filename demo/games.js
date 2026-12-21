@@ -3,7 +3,8 @@ import { manuals } from '../dist/card-manuals.js';
 import { catalog } from './library.js';
 import { mountTable, felt } from './card-table/shell.js';
 import { cardArt, cardLabel } from './card-table/card-art.js';
-import { backFan } from './card-table/rows.js';
+import { shalasRows } from './card-table/shalas.js';
+import { backFan, deckStack } from './card-table/rows.js';
 import { getRankDisplay as rank, SUITS, getSuitSymbol as suit } from '../dist/utils/cards.js';
 
 const id = new URLSearchParams(location.search).get('game');
@@ -153,8 +154,8 @@ function seats(hands){
 }
 function discardPile(s){
  const line=row();const stock=s.stock||s.drawPile||s.drawStack;
- if(stock?.length){const pile=card(line,null,id==='shalas'&&s.phase==='playing'?run('drawOneCard'):null);add(pile,'span','count',stock.length)}
- if(s.discardPile?.length)card(line,s.discardPile.at(-1));
+ if(stock)deckStack(line,'Stock',stock.length);
+ if(s.discardPile?.length)countedDiscard(line,s.discardPile);
 }
 function render(){
  suggestion=null;decision=null;
@@ -198,7 +199,7 @@ function render(){
 
 function casino(s,p,h){
  if(id==='video-poker'){
-  status(s.credits+' credits · Bet '+s.bet);
+  status(s.credits+' credits · Bet '+s.bet+(s.deck.length?' · Deck '+s.deck.length:''));
   if(p==='betting'){
    label('Jacks or better');
    spread([10,11,12,13,1].map(rank=>({rank,suit:'spades'})),'Royal flush');
@@ -211,7 +212,7 @@ function casino(s,p,h){
    else button('Next hand',run('newHand'),s.credits>0);
   }
  }else if(id==='blackjack'){
-  status(s.chips+' chips');
+  status(s.chips+' chips · Shoe '+s.shoe.length);
   if(p==='betting'){
    label('Blackjack pays 3 to 2');
    spread([null,null]);
@@ -231,7 +232,7 @@ function casino(s,p,h){
   }
  }else{
   status((s.dealerIdx===0?'Dealer · ':'')+'Chips '+s.chips[0]+' · Bet '+s.bets[0]);
-  spread(s.community,'Pot · '+s.pot+' · Blinds '+s.smallBlind+' / '+s.bigBlind+' · To match '+s.currentBet);
+  spread(s.community,'Pot · '+s.pot+' · Blinds '+s.smallBlind+' / '+s.bigBlind+' · To match '+s.currentBet+' · Deck '+s.deck.length);
   showHand(h);
   notice.textContent=s.lastAction||s.message;
   if(p==='showdown')auto(run('showdown'));
@@ -248,7 +249,7 @@ function casino(s,p,h){
 function tricks(s,p,h,cp){
  if(id==='cribbage'){
   if(p==='pegging'&&cp===1){showHand(h);auto(run('runAiPegTurns'));return}
-  if(s.cutCard)spread([s.cutCard,...s.pegCards.map(t=>t.card)],'Cut · Count '+s.pegTotal);
+  if(s.cutCard)spread([s.cutCard,...s.pegCards.map(t=>t.card)],'Cut · Count '+s.pegTotal+' · Crib '+s.crib.length);
   else label(s.dealer?'Opponent’s crib':'Your crib');
   if(p==='discard'){
    showHand(h,i=>run('toggleCribSelection',i)(),s.selectedForCrib);
@@ -287,7 +288,7 @@ function tricks(s,p,h,cp){
    showHand(s.hands[cp],i=>respond('playCard',i,cp),[],e.getValidPlays(s,cp));
   }
  }else{
-  if(p.startsWith('trump'))spread([s.flippedCard],'Turned suit');
+  if(p.startsWith('trump'))spread([s.flippedCard],'Turned suit · Kitty '+s.kitty.length);
   if(s.trumpSuit)label('Trump · '+s.trumpSuit+' · Tricks '+s.tricksTaken.join(' / '));
   if(cp!==0){
    showHand(h);auto(run(p==='playing'?'advanceAi':p==='dealerDiscard'?'aiDealerDiscard':'aiTrumpSelection'));
@@ -353,7 +354,7 @@ function meld(s,p,h){
 
 function quick(s,p,h,cp){
  if(id==='go-fish'){
-  label('Pond · '+s.pond.length);if(s.pond.length)spread([null]);status('Books · '+s.books.map(b=>b.length).join(' / '));
+  label('Pond · '+s.pond.length);deckStack(row(),'Pond',s.pond.length,p==='goFish'?run('goFish'):null);status('Books · '+s.books.map(b=>b.length).join(' / '));
   showHand(h,p==='playerTurn'?i=>run('askForRank',h[i].rank)():null);
   if(p==='goFish')button('Go fish',run('goFish'));
   if(p==='aiTurn')auto(run('aiTurn'));
@@ -370,7 +371,7 @@ function quick(s,p,h,cp){
   if(p==='reveal'){
    spread(last.cards,s.challengeResult==='honest'?'Honest claim':'Bluff caught');button('Continue',run('resolveChallenge'));
   }else{
-   spread([null],s.pile.length+' in pile');
+   deckStack(row(),'Claim pile',s.pile.length);
    if(p==='play'){
     notice.textContent='Claim '+rank(s.requiredRank)+' · '+(cp?'Seat '+(cp+1):'Your turn');
     if(cp)auto(run('aiPlayTurn'));
@@ -384,7 +385,7 @@ function quick(s,p,h,cp){
   }
   showHand(h,p==='play'&&!cp?toggle:null);
  }else if(id==='spoons'){
-  label(s.spoonsRemaining+' spoons left');if(s.drawPile.length)spread([null]);status('Letters · '+s.players.map(a=>a.letters||'—').join(' / '));
+  label(s.spoonsRemaining+' spoons left');deckStack(row(),'Draw pile',s.drawPile.length);status('Letters · '+s.players.map(a=>a.letters||'—').join(' / '));
   showHand(h,!cp&&p==='discarding'?i=>run('discardCard',i)():null);
   if(p==='spoonGrab'){
    if(!s.players[0].grabbedSpoon&&!s.players[0].eliminated)button('Grab a spoon',run('grabSpoon',0));
@@ -394,25 +395,20 @@ function quick(s,p,h,cp){
   else if(p==='drawing')button('Draw',run('drawCard'));
  }else if(id==='speed'){
   const line=row(),moves=e.getPlayerMoves(s);
+  deckStack(line,'Your draw pile',s.playerDrawPile.length);
   s.centerPiles.forEach((pile,j)=>{
    const move=moves.find(m=>m.handIndex===picked[0]&&m.pileIndex===j);
    card(line,p==='ready'?null:pile.at(-1),move?run('playCard',move.handIndex,j):null,!!move);
   });
+  deckStack(line,'Opponent draw pile',s.aiDrawPile.length);
+  label('Your stock · Replacements '+s.replacementPiles.map(a=>a.length).join(' / ')+' · Rival stock');
   showHand(h,p==='playing'?i=>{picked=[i];render()}:null,picked,moves.map(m=>m.handIndex));
   if(p==='ready')button('Flip',run('flipStartingCards'));
   else if(p==='stalled'||e.checkStalled(s))button('Flip replacements',run('flipCenterCards'));
   else {const m=e.getAiMove(s);if(m)auto(run('aiPlayCard',m.handIndex,m.pileIndex),1)}
  }else{
-  const source=e.getActiveSource(s),select=p==='choose_selector';
-  discardPile(s);
-  const line=row();
-  function place(c,src,fn){
-    const act=select?run('chooseSelectorTarget',src):p==='playing'&&source===src.type?fn:null;
-    card(line,c?.faceUp?c:null,act);
-  }
-  s.secondRow.forEach((c,index)=>place(c,{type:'secondRow',index},run('playFromSecondRow',index)));
-  s.stackRow.forEach((a,stackIndex)=>{if(a.length)place(a.at(-1),{type:'stackRow',stackIndex},run('playFromStackRow',stackIndex))});
-  s.pairRow.forEach((a,stackIndex)=>{const key=a.faceUp?'faceUp':'faceDown';if(a[key])place(a[key],{type:'pairRow',stackIndex,card:key},run('playFromPairRow',stackIndex,key))});
+  const select=p==='choose_selector';
+  shalasTable(s);
   showHand(h,select?i=>run('chooseSelectorTarget',{type:'hand',index:i})():p==='playing'?toggle:null);
   if(p==='choose_wild')for(const r of e.WILD_CHOICES)button(rank(r),run('chooseWildValue',r));
   else if(!select){
@@ -422,6 +418,61 @@ function quick(s,p,h,cp){
   }
  }
 }
+function countedDiscard(parent,cards){
+ const top=card(parent,cards.at(-1));
+ const badge=add(top,'span','discard-count',cards.length);
+ badge.setAttribute('aria-label',cards.length+' in discard');
+ return top;
+}
+
+function shalasTable(s){
+ const selecting=s.phase==='choose_selector';
+ const rows=add(board,'div','shalas-rows');
+ for(const [i,{type,name,piles,active}] of shalasRows(s).entries()){
+  const strip=add(rows,'div','shalas-row');
+  strip.dataset.source=type;
+  strip.classList.toggle('playable',active);
+  strip.setAttribute('role','group');
+  strip.setAttribute('aria-label','Row '+(4-i)+' · '+name);
+  const caption=add(strip,'div','row-name','Row '+(4-i));
+  add(caption,'strong','',name);
+  const slots=add(strip,'div','row-slots');
+  for(const [j,{cards,source}] of piles.entries()){
+   const stack=add(slots,'div','table-pack');
+   if(!cards.length){stack.classList.add('vacant');continue}
+   const play=selecting?run('chooseSelectorTarget',source):
+    type==='pairRow'?run('playFromPairRow',j,source.card):
+    type==='stackRow'?run('playFromStackRow',j):run('playFromSecondRow',j);
+   cards.forEach((c,n)=>{
+    const exposed=n===cards.length-1;
+    const el=card(stack,c.faceUp?c:null,active&&exposed?play:null);
+    el.style.setProperty('--layer',n);
+    if(!exposed)el.setAttribute('aria-hidden','true');
+    else {
+     el.setAttribute('aria-label',name+' '+(j+1)+' · '+el.getAttribute('aria-label')+' · '+cards.length+' left');
+     if(!c.faceUp)add(el,'span','pack-count',cards.length);
+     if(active&&(!c.faceUp||selecting||e.canPlay(c,s)))el.dataset.suggest='true';
+    }
+   });
+  }
+ }
+ const side=add(board,'div','shalas-bank');
+ const stock=add(side,'div','bank-item');
+ add(stock,'span','','Draw');
+ deckStack(stock,'Draw',s.drawStack.length,s.phase==='playing'?run('drawOneCard'):null);
+ const waste=add(side,'div','bank-item');
+ add(waste,'span','','Discard');
+ if(s.discardPile.length)countedDiscard(waste,s.discardPile);
+ else add(waste,'div','vacant');
+ add(waste,'strong','',s.aceOnTop?'No K':s.effectiveRank?rank(s.effectiveRank)+'+':'Any');
+ const source=e.getActiveSource(s);
+ const turn=selecting?'Select any pile or hand card':s.phase==='choose_wild'?'Choose a rank':
+  ({hand:'Your hand',pairRow:'Row 4 · Pairs',stackRow:'Row 3 · Blind',secondRow:'Row 2 · Singles'})[source];
+ status((turn||'Table cleared')+' · '+s.burned.length+' burned');
+ if(!selecting&&s.phase==='playing'&&source==='hand')hand.classList.add('playable');
+ else hand.classList.remove('playable');
+}
+
 function memory(s){
  const grid=add(board,'div','memory');
  const {rows,cols}=e.getGridDimensions(difficulty.value);
@@ -445,7 +496,7 @@ function memory(s){
    if(open.length&&e.checkMatch(open[0],c))cards.forEach(x=>{if(x.symbol===c.symbol)x.matched=true});
    change({cards,moves:s.moves+open.length});
   },!visible&&open.length<2,grid);
-  el.classList.add(visible?'face':'card-back');el.setAttribute('aria-label',visible?c.symbol:'Turn card '+(i+1));
+  el.className=visible?'face':'card-back';el.setAttribute('aria-label',visible?c.symbol:'Turn card '+(i+1));
  });
  if(open.length===2){
   const snapshot=s;
@@ -493,12 +544,13 @@ function patience(s){
  if(free)s.freecells.forEach((c,i)=>slot(line,c,'cell',i));
  else{
   const action=stockAction(s);
-  const draw=s.stock.length?card(line,null,run('drawFromStock')):button(s.waste.length?'↻':'',run('drawFromStock'),!!s.waste.length,line);
+  const draw=s.stock.length?deckStack(line,'Stock',s.stock.length,run('drawFromStock')):button(s.waste.length?'↻':'',run('drawFromStock'),!!s.waste.length,line);
   draw.setAttribute('aria-label',action);
-  draw.title=action;
-  if(s.stock.length)add(draw,'span','count',s.stock.length);
-  else draw.className='slot';
-  slot(line,top(s.waste),'waste',0);add(line,'div','gap');
+  draw.title=s.stock.length?action+' · '+s.stock.length+' remaining':action;
+  if(!s.stock.length)draw.className='slot';
+  slot(line,top(s.waste),'waste',0);
+  if(s.waste.length)add(line.lastElementChild,'span','discard-count',s.waste.length);
+  add(line,'div','gap');
  }
  s.foundations.forEach((a,i)=>slot(line,top(a),'foundation',i));
  s.tableau.forEach((a,i)=>{
@@ -556,7 +608,8 @@ function suggest(s,p,h){
    const i=h.findIndex(c=>e.canPlay(c,s));
    if(i>=0){target=cardAt(i);act=run('playFromHand',[i]);title='Play '+cardLabel(h[i]);why='This card meets the discard value or qualifies as a special card.'}
   }
-  target??=matching(/Pick up/)||board.querySelector('button.piece')||buttons[0];
+  target??=matching(/Pick up/)||board.querySelector('[data-suggest]')||buttons[0];
+  if(target?.dataset.suggest)why=p==='choose_selector'?'A seven lets you choose an exposed card from any row.':'After the hand, clear pairs, then blind stacks, then singles. A face-down play is a risk.';
  }else if(id==='speed'){
   const m=e.getPlayerMoves(s)[0];
   if(m){target=cardAt(m.handIndex);act=run('playCard',m.handIndex,m.pileIndex);title='Play on pile '+(m.pileIndex+1);why='The ranks are one apart. Aces also connect to kings.'}

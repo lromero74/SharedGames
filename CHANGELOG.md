@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [v1.8.0] - 2026-12-20
+
+### Added
+
+- Shalas shows pairs, blind stacks and singles in the order described in
+  the manual, with the active row highlighted and draw and discard piles alongside.
+- War shows both players’ decks, their current sizes and the cards at stake.
+- Shared deck stacks and pile counts make remaining cards easier to track
+  across draw, matching and casino games.
+
+### Fixed
+
+- Hovering over a card keeps its face or patterned back visible.
+
 ## [v1.7.1] - 2026-12-20
 
 ### Fixed
