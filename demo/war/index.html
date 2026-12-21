@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>War · SharedGames</title>
+<link rel="stylesheet" href="../card-table/base.css">
+<style>
+body {display:grid;place-items:center;height:100dvh}
+#table-root {display:contents}
+.arena {position:relative;width:min(100%,1200px);flex:1;min-height:0}
+.table-rail {inset:3% 4%;padding:min(2vw,15px)}
+.piles {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6cqw}
+.piles .card-surface {--preferred:clamp(95px,14vw,210px);--card-limit:min(32cqw,48cqh);border-radius:6%;animation:deal-in .35s both}
+.piles .card-back {border:5px solid ivory}
+.table-brand {opacity:.25}
+#result {flex:0 0 2.4em;min-height:0;overflow:auto;display:grid;align-content:safe center;margin:8px;text-align:center;font:clamp(16px,3vw,25px) Georgia}
+#flip {flex:0 0 42px;margin:6px 0 14px;min-width:150px}
+.game-footer {justify-content:center;font-size:12px}
+@media(max-height:480px){.topbar{height:48px}.game-footer{height:28px}#flip{margin:3px}}
+</style></head><body>
+<button id="launch" class="primary">Play War</button>
+<div id="table-root"></div>
+<script type="module" src="./war.js"></script>
+</body></html>

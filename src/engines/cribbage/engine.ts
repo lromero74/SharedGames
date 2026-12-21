@@ -701,7 +701,7 @@ export function playPegCard(state: CribbageState, cardIndex: number): CribbageSt
 }
 
 /** Let AI take pegging turns until it's human's turn again or pegging ends. */
-function runAiPegTurns(state: CribbageState): CribbageState {
+export function runAiPegTurns(state: CribbageState): CribbageState {
   let current = { ...state }
 
   while (current.phase === 'pegging' && current.currentPlayer === 1) {

@@ -29,3 +29,14 @@ npm run ci   # typecheck + vitest + node parity smoke
   `legalActions`, `isGameOver`, `buildMatchResult`, `sanitizeForGuest`.
 - `rulesVersion` bumps on behavior-affecting changes only.
 - Releases are semver git tags with [CHANGELOG](./CHANGELOG.md) entries.
+
+## Card Room
+
+Run `npm run dev:cards` and open http://127.0.0.1:4173/ for 21 card games.
+The [table guide](demo/card-table/README.md) covers local play, Spades
+partner testing and integration. Import `manuals` from
+`shared-games/card-manuals` and pass `manual: manuals[gameId]` to
+`mountTable` from `shared-games/card-table`. Load `shared-games/card-table.css`
+in the game document. The preview uses these same modules. Existing host
+renderers must opt in. Host matchmaking, billing and transport stay with
+the calling application.
