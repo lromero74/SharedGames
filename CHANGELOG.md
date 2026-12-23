@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v1.10.0] - 2026-12-22
+
 ### Added
 
 - Pluggable presentation pilot (war): `mountGame(el, { gameId })` registry
