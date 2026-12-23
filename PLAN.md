@@ -28,7 +28,7 @@ each host app behind small adapters.
 
 ## Context And Current Facts
 
-- **ZenithGrid** (`/Users/louis/RomeroTechSolutions/zenith-grid`,
+- **ZenithGrid** (`/Users/louis/RomeroTechSolutions/pub_zenith-grid`,
   repo `lromero74/ZenithGrid`): 41 games under
   `frontend/src/pages/games/components/games/`. Engines are pure
   TypeScript (no DOM/React), React UIs on top, shared `utils/cardUtils.ts`,
@@ -51,7 +51,7 @@ each host app behind small adapters.
   scripts. Backend `game_perks` module advertises per-game perks
   (1st/2nd/3rd magnitudes), keeps standings, enforces `MIN_MATCHES`, and
   serves `/api/games/leaderboard` (per-game standings + viewer's perks).
-- **SharedGames** (`/Users/louis/RomeroTechSolutions/shared-games`): empty
+- **SharedGames** (`/Users/louis/RomeroTechSolutions/pub_shared-games`): empty
   folder, reserved for the new repo. No code, no git history yet.
 - Live precedent for sharing: `astroAssaultUI.ts` already wraps a file
   literally named `zenithSpaceInvadersEngine` — a vendored copy, i.e. the
