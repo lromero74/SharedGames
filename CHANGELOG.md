@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [v1.10.1] - 2026-12-23
+
+### Fixed
+
+- Export `mountGame` to hosts as the `shared-games/mount` subpath
+  (it was only reachable by relative in-repo import, so installed
+  hosts could not resolve it). Pinned by a self-reference import
+  test in `mountgame.test.mjs`.
+
 ## [v1.10.0] - 2026-12-22
 
 ### Added

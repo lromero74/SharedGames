@@ -13,3 +13,9 @@ test('unknown game ids throw — no lobby, no fallback', async () => {
 test('registry addresses war by its stable engine gameId', () => {
   assert.equal(typeof tables.war, 'function');
 });
+
+test('hosts reach mountGame through the package subpath (self-reference, as installed)', async () => {
+  const pkg = await import('shared-games/mount');
+  assert.equal(typeof pkg.mountGame, 'function');
+  await assert.rejects(() => pkg.mountGame({}, { gameId: 'no-such-game' }), /unknown game/);
+});

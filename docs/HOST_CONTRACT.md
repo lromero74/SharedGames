@@ -106,8 +106,10 @@ Hosts that want the polished card-table look as a look — not a page — mount
 it chromelessly. Demo pages and host embeds share one code path: the demo is
 a chrome shell around the same core the embed mounts.
 
-- `mountGame(el, { gameId, appId?, onGameOver?, ... })`
-  (`demo/card-table/tables.js`) — registry mount. `gameId: 'war'` today;
+- `mountGame(el, { gameId, appId?, onGameOver?, ... })` — registry mount,
+  imported by hosts as `shared-games/mount` (source file
+  `demo/card-table/mount.js`, registry `demo/card-table/tables.js`).
+  `gameId: 'war'` today;
   unknown ids throw. Returns the table handle (`{ initialState, onState,
   getState, dispose }` where the view provides them).
 - `createTableCore(layout, root)` / `mountSurface(root, layout)`

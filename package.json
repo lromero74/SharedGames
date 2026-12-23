@@ -1,6 +1,6 @@
 {
   "name": "shared-games",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "description": "Single source of truth for game engines, multiplayer protocol, and match-result events shared by ZenithGrid and job-hopper. Framework-free: pure TypeScript, zero runtime dependencies.",
   "license": "Apache-2.0",
   "type": "module",
@@ -61,7 +61,8 @@
     "./utils": "./dist/utils/index.js",
     "./card-manuals": "./dist/card-manuals.js",
     "./card-table": "./demo/card-table/shell.js",
-    "./card-table.css": "./demo/card-table/base.css"
+    "./card-table.css": "./demo/card-table/base.css",
+    "./mount": "./demo/card-table/mount.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
